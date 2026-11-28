@@ -32,6 +32,7 @@ Given a transition from one kind of beat to the next, produce 20 varied phrases.
 - ends with "…" or "," — it leads INTO the next beat, it does not contain it.
 - carries 1-3 tags from this list that it suits especially well: {tags}. Include several with no strong setting (tag them "journey" or "night" only when apt).
 - never mentions how the story ends.
+- is gender-neutral: half the heroes are not male, so never refer to the hero with a gendered pronoun (he/she/him/her/his/hers) or a gendered word form; prefer impersonal phrasing ("And so the journey began,…", "The next morning,…") or "our hero".
 Output only JSON matching the schema."""
 
 
