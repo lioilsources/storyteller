@@ -59,7 +59,13 @@ MIN_APP_VERSION = "1.7.0"
 # s nimi jde na konec fronty.
 STATIC_CHECKS = frozenset({"kind", "motifs", "cards", "characters", "texts"})
 # Free díly všech regionů jsou v binárce, ať glóbus po instalaci svítí všude.
-BUNDLED = frozenset(regions.ORDER)
+BUNDLED = frozenset(regions.ORDER)  # cs: free tens ship in the binary
+
+
+def bundled(lang: str) -> frozenset[str]:
+    """Regions whose free ten ships in the app binary; other languages download
+    theirs (only core.<lang>.db + manifest are bundled)."""
+    return BUNDLED if lang == "cs" else frozenset()
 
 
 class PackError(Exception):
@@ -236,7 +242,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
                 continue
             r["free"] = {"tales": picked}
             taken |= set(picked)
-        free = build(k, "free", r["free"]["tales"], r["free"], lambda v: f"free-v2/region-{low}{tag}-free-v{v}.zip", FREE_TALES, k in BUNDLED)
+        free = build(k, "free", r["free"]["tales"], r["free"], lambda v: f"free-v2/region-{low}{tag}-free-v{v}.zip", FREE_TALES, k in bundled(lang))
         parts = r.setdefault("parts", [])
         while True:
             picked = _take(c, r["queue"], taken, PART_TALES, "B", waive)
@@ -249,7 +255,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
             n = i + 1
             built = build(k, f"p{n}", p["tales"], p, lambda v, n=n: f"region-{low}-p{n}{tag}-v{v}/{low}-p{n}{tag}.zip", PART_TALES, False)
             mparts.append({"n": n, "product_id": f"pack_{low}_{n}", **_entry(built)})
-        mr[low] = {"name": regions.NAMES[k], "bundled": k in BUNDLED, "countries": sorted({c.country(ref) for ref in r["queue"] if ref in c.tales}), "free": _entry(free), "parts": mparts}
+        mr[low] = {"name": regions.NAMES[k], "bundled": k in bundled(lang), "countries": sorted({c.country(ref) for ref in r["queue"] if ref in c.tales}), "free": _entry(free), "parts": mparts}
     manifest["regions"] = {k.lower(): mr[k.lower()] for k in regions.ORDER if k.lower() in mr}
 
     # Země: kolik pohádek je v kterém dílu — glóbus to ukazuje bez stahování.
