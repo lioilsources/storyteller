@@ -5,6 +5,8 @@ Config from the environment:
     LITELLM_BASE_URL   e.g. http://<spark-host>:4000/v1
     LITELLM_API_KEY    optional
     LITELLM_MODEL      e.g. qwen3-4b  (PLAN §6.1 candidates)
+    LITELLM_NO_THINK   1 = send chat_template_kwargs.enable_thinking=false
+                       (direct vLLM with a Qwen3 reasoning model)
 
 Every call asks for a pydantic schema. We first try OpenAI's
 `response_format: json_schema` (vLLM honours it as guided decoding); if
@@ -45,6 +47,7 @@ class LLM:
     # parallel requests; lower it on a shared model so other jobs are not starved
     concurrency: int = field(default_factory=lambda: int(os.environ.get("LITELLM_CONCURRENCY", "8")))
     max_attempts: int = 3
+    no_think: bool = field(default_factory=lambda: os.environ.get("LITELLM_NO_THINK", "") == "1")
     transport: httpx.BaseTransport | None = None  # tests inject a MockTransport
     _use_json_schema: bool = True
 
@@ -81,6 +84,8 @@ class LLM:
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
         }
+        if self.no_think:
+            body["chat_template_kwargs"] = {"enable_thinking": False}
         if self._use_json_schema:
             body["response_format"] = {
                 "type": "json_schema",

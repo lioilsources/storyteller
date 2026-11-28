@@ -187,7 +187,11 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"lang": lang, "regions": {}}
     extend_queues(state, c)
 
-    manifest_path = dist / "manifest.v4.json"
+    # cs keeps the original file names; other languages get their own
+    # manifest, sizes and zip names so they never overwrite cs in the release
+    sfx = "" if lang == "cs" else f".{lang}"
+    tag = "" if lang == "cs" else f"-{lang}"
+    manifest_path = dist / f"manifest.v4{sfx}.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     if plan_only:
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -201,7 +205,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
         manifest["scenes"] = json.loads(old.read_text(encoding="utf-8")).get("scenes", {})
     manifest.setdefault("scenes", {})
     mr = manifest.setdefault("regions", {})
-    sizes_path = dist / "sizes.v4.json"
+    sizes_path = dist / f"sizes.v4{sfx}.json"
     sizes = json.loads(sizes_path.read_text(encoding="utf-8")) if sizes_path.exists() else {}
     kw = dict(tales_path=tales_path, embed=embed, embed_model=embed_model, embed_ver=embed_ver, images_dir=images_dir, scene_images_dir=scene_images_dir)
     vectors = embed is not None
@@ -232,7 +236,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
                 continue
             r["free"] = {"tales": picked}
             taken |= set(picked)
-        free = build(k, "free", r["free"]["tales"], r["free"], lambda v: f"free-v2/region-{low}-free-v{v}.zip", FREE_TALES, k in BUNDLED)
+        free = build(k, "free", r["free"]["tales"], r["free"], lambda v: f"free-v2/region-{low}{tag}-free-v{v}.zip", FREE_TALES, k in BUNDLED)
         parts = r.setdefault("parts", [])
         while True:
             picked = _take(c, r["queue"], taken, PART_TALES, "B", waive)
@@ -243,7 +247,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
         mparts = []
         for i, p in enumerate(parts):
             n = i + 1
-            built = build(k, f"p{n}", p["tales"], p, lambda v, n=n: f"region-{low}-p{n}-v{v}/{low}-p{n}.zip", PART_TALES, False)
+            built = build(k, f"p{n}", p["tales"], p, lambda v, n=n: f"region-{low}-p{n}{tag}-v{v}/{low}-p{n}{tag}.zip", PART_TALES, False)
             mparts.append({"n": n, "product_id": f"pack_{low}_{n}", **_entry(built)})
         mr[low] = {"name": regions.NAMES[k], "bundled": k in BUNDLED, "countries": sorted({c.country(ref) for ref in r["queue"] if ref in c.tales}), "free": _entry(free), "parts": mparts}
     manifest["regions"] = {k.lower(): mr[k.lower()] for k in regions.ORDER if k.lower() in mr}
