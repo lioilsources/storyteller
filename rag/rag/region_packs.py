@@ -327,7 +327,7 @@ def main() -> None:
         free = [o for o in rows if o["pack"] == "free"]
         log(f"region_packs: fronta {len(rows)} pohádek → {out}; free {len(free)}, z toho úrovní A dnes projde {sum(not o['missing'] for o in free)}")
         return
-    log(f"region_packs: manifest s {len(m.get('regions', {}))} regiony a {len(m.get('countries', {}))} zeměmi → {dist / 'manifest.v4.json'}")
+    log(f"region_packs: manifest s {len(m.get('regions', {}))} regiony a {len(m.get('countries', {}))} zeměmi → {dist / ('manifest.v4.json' if args.lang == 'cs' else f'manifest.v4.{args.lang}.json')}")
 
 
 if __name__ == "__main__":
