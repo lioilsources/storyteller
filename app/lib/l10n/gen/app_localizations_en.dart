@@ -18,7 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get globeLoading => 'Getting the planet ready…';
 
   @override
-  String get globeTitle => 'Where is the story from?';
+  String get globeTitle => 'A tale from where?';
 
   @override
   String get globeDownloadedTooltip => 'Downloaded stories';
@@ -209,7 +209,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get castTitle => 'Who is in the story?';
+  String get castTitle => 'Who\'s in the story?';
 
   @override
   String get castCaption =>
@@ -318,7 +318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String narrTitle(int i, int n) {
-    return 'You\'re telling — $i of $n';
+    return 'Telling — $i of $n';
   }
 
   @override

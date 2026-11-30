@@ -35,7 +35,7 @@ void main() {
       child: const StorytellerApp(),
     ));
     await tester.pumpAndSettle();
-    expect(findKidText('Where is the story from?'), findsOneWidget);
+    expect(findKidText('A tale from where?'), findsOneWidget);
     expect(find.text('Spin'), findsOneWidget);
     // zoomed out, the richest country sits inside merged Europe
     expect(find.text('Zoom into Europe →'), findsOneWidget);

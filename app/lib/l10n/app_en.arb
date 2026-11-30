@@ -4,7 +4,7 @@
 
   "globeLoadFailed": "Couldn't load the planet.",
   "globeLoading": "Getting the planet ready…",
-  "globeTitle": "Where is the story from?",
+  "globeTitle": "A tale from where?",
   "globeDownloadedTooltip": "Downloaded stories",
   "globeHintFar": "Spin the planet or tap a country. Green countries already have tales from our collection, grey ones not yet.",
   "globeHintNear": "Tap a country or a landmark. Green countries already have tales from our collection, grey ones not yet.",
@@ -38,7 +38,7 @@
   "talesYouHave": "you have {n}",
   "talesMoreComing": "{n} more coming",
 
-  "castTitle": "Who is in the story?",
+  "castTitle": "Who's in the story?",
   "castCaption": "Tap a card for a different character. Remove a card with the cross. Music and sounds always come ready with the country's pack — only a character's picture sometimes takes a moment to finish.",
   "castAdd": "Add a character",
   "castCount": "Cast: ",
@@ -76,7 +76,7 @@
   "narrGenericFallback": "Nothing from the pack for this yet — a general hint:",
   "narrNotComposed": "This story isn't put together any more.",
   "narrComposeNew": "Make a new one",
-  "narrTitle": "You're telling — {i} of {n}",
+  "narrTitle": "Telling — {i} of {n}",
   "narrBridge": "How to carry on: {bridge}",
   "narrWhatsHappening": "What's happening right now? (optional, you can dictate)",
   "narrHintNote": "A hint — don't read it out, just push off from it.",
