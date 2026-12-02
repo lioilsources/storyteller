@@ -137,7 +137,9 @@ const _packPalettes = <List<Color>>[
   [Color(0xFF1E88E5), Color(0xFF90CAF9)],
 ];
 
-/// [motifPools] in [lang]: Czech as written, English from [curatedLabelsEn].
-List<Motif> motifPoolIn(MotifCategory c, String lang) => lang == 'cs' ? motifPools[c]! : _motifsEn[c]!;
+/// [motifPools] in [lang]: Czech as written, others from [curatedLabels].
+List<Motif> motifPoolIn(MotifCategory c, String lang) => lang == 'cs'
+    ? motifPools[c]!
+    : _motifsIn.putIfAbsent(lang, () => {for (final e in motifPools.entries) e.key: [for (final m in e.value) m.withLabel(curatedLabelsIn(lang)[m.id] ?? m.label)]})[c]!;
 
-final _motifsEn = {for (final e in motifPools.entries) e.key: [for (final m in e.value) m.withLabel(curatedLabelsEn[m.id] ?? m.label)]};
+final _motifsIn = <String, Map<MotifCategory, List<Motif>>>{};

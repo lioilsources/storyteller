@@ -94,7 +94,8 @@ const mockCastPool = <CastMember>[
   CastMember(id: 'c17-grimm-first-story', label: 'Vdova, co chce devět ocasů', emoji: '🦊', gradient: [Color(0xFFF4511E), Color(0xFFFFAB91)], imagePath: 'assets/cast/17-grimm-first-story.jpg', country: 'DE'),
 ];
 
-/// [mockCastPool] in [lang]: Czech as written, English from [curatedLabelsEn].
-List<CastMember> castPoolIn(String lang) => lang == 'cs' ? mockCastPool : _castEn;
+/// [mockCastPool] in [lang]: Czech as written, others from [curatedLabels].
+List<CastMember> castPoolIn(String lang) =>
+    lang == 'cs' ? mockCastPool : _castIn.putIfAbsent(lang, () => [for (final m in mockCastPool) m.withLabel(curatedLabelsIn(lang)[m.id] ?? m.label)]);
 
-final _castEn = [for (final m in mockCastPool) m.withLabel(curatedLabelsEn[m.id] ?? m.label)];
+final _castIn = <String, List<CastMember>>{};

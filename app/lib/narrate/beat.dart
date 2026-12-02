@@ -127,7 +127,51 @@ const _hintsEn = <StoryBeat, List<String>>{
   ],
 };
 
-Map<StoryBeat, List<String>> _hintsIn(String lang) => lang == 'cs' ? _hints : _hintsEn;
+/// German, same two rules: `{postava}` stands in the nominative as the
+/// subject (labels like "Schlauer Fuchs" aren't declined), and no "er"/"sie"
+/// points back at the character.
+const _hintsDe = <StoryBeat, List<String>>{
+  StoryBeat.cast: [
+    'Wie sieht {postava} beim ersten Auftritt aus?',
+    'Was macht {postava} gerade, bevor die ganze Geschichte beginnt?',
+    'Wovor fürchtet sich {postava}?',
+    'Woran merkst du, dass {postava} kommt?',
+    'Wer von ihnen kennt sich schon lange, und woher?',
+    'Wie ist das Wetter, als sie sich treffen?',
+    'Was hat {postava} in der Tasche?',
+  ],
+  StoryBeat.task: [
+    'Wann begreift {postava}, dass es keinen anderen Weg gibt?',
+    'Wer hat den Rat gegeben, und warum hört {postava} darauf?',
+    'Was muss {postava} zu Hause lassen?',
+    'Wie lang ist der Weg, und was liegt dazwischen?',
+    'Was verspricht {postava} vor dem Aufbruch?',
+    'Warum kann das niemand anders tun?',
+  ],
+  StoryBeat.problem: [
+    'Genau da ist ein Geräusch zu hören – welches?',
+    'Was geht als Erstes schief?',
+    'Was versucht {postava} zuerst, und warum klappt es nicht?',
+    'Wer will nicht helfen, obwohl es ginge?',
+    'Was würde passieren, wenn jetzt alle aufgeben?',
+    'Ist an diesem Hindernis etwas Trauriges?',
+    'Was sagt {postava} in diesem Moment laut?',
+  ],
+  StoryBeat.ending: [
+    'Womit schafft es {postava} am Ende – mit Kraft oder mit einer Idee?',
+    'Wer hilft, auch ohne es zu müssen?',
+    'Was tut {postava} als Allererstes, wenn alles vorbei ist?',
+    'Was ist am Ende anders als am Anfang?',
+    'Wohin kehrt {postava} zurück, und wer wartet dort?',
+    'Was ist der letzte Satz, bevor das Licht ausgeht?',
+  ],
+};
+
+Map<StoryBeat, List<String>> _hintsIn(String lang) => switch (lang) {
+      'cs' => _hints,
+      'de' => _hintsDe,
+      _ => _hintsEn,
+    };
 
 /// The raw templates for [beat], `{postava}` unfilled. Exposed so tests
 /// can check the two Czech rules above against the template rather than
@@ -145,7 +189,8 @@ List<String> hintsFor(StoryBeat beat, List<CastMember> cast, {Random? rng, Strin
   if (cast.isEmpty) {
     // Nothing to name: fall back to a neutral word rather than printing
     // the placeholder at a parent mid-story.
-    return [for (final h in pool) h.replaceAll('{postava}', lang == 'cs' ? 'hrdina' : 'the hero')];
+    final hero = switch (lang) { 'cs' => 'hrdina', 'de' => 'die Hauptfigur', _ => 'the hero' };
+    return [for (final h in pool) h.replaceAll('{postava}', hero)];
   }
   return [
     for (final h in pool) h.replaceAll('{postava}', cast[r.nextInt(cast.length)].label),
