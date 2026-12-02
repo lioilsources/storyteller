@@ -62,6 +62,7 @@ def test_english_hint_is_rejected_for_czech():
 def test_pt_es_fr_hints():
     assert check_hint("As flores e as árvores começaram a cochichar…", "pt").ok
     assert check_hint("Tu as vu ce que la petite fée cachait ?", "fr").ok
+    assert check_hint("Was sah der Fuchs in dem dunklen Wald…", "de").ok
     assert not check_hint("The fox and the hen ran into the woods…", "pt").ok
     assert not check_hint("E viveram felizes para sempre.", "pt").ok
     assert not check_hint("Y fueron felices para siempre, colorín colorado…", "es").ok

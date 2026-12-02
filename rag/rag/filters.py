@@ -62,8 +62,8 @@ class Verdict:
 _EN_FUNCTION_WORDS = frozenset("the an and of is are was were his her their its with what who when where which that this into from as at in by for".split())
 
 # English function words that are also everyday words in [lang]
-# ("as flores" in Portuguese, "tu as" in French).
-_NATIVE_HOMOGRAPHS = {"pt": frozenset({"as"}), "fr": frozenset({"as"})}
+# ("as flores" in Portuguese, "tu as" in French, "was" and "in" in German).
+_NATIVE_HOMOGRAPHS = {"de": frozenset({"in", "was", "an"}), "pt": frozenset({"as"}), "fr": frozenset({"as"})}
 
 
 def wrong_language(text: str, lang: str) -> bool:
