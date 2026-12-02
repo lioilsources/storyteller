@@ -1,8 +1,10 @@
-# release: rag-packs-en-1
+# release: rag-packs-de-1
 # rag.region_packs 2026-10-11 (balíčky v2): binárka = core (181 zvuků) + free desítky všech 15 regionů (150 pohádek, 98 zemí; scény, nápovědy, zvuky postav a děje) + manifest.v4.json (první start bez internetu). Proti cs-12 vyměněno 18 ne-pohádek v 10 regionech (free verze 2). Placené díly ze storyteller-content.
 # rag-packs-en-1 (2026-11-28): soubory z cs-13 beze změny + core.en.db a manifest.v4.en.json (angličtina: přibalený jen core, 15 free regionů en se stahuje, bundled:false).
+# rag-packs-de-1 (2026-12-02): soubory z en-1 beze změny + core.de.db a manifest.v4.de.json (němčina: přibalený jen core, free regiony de se stahují).
 1a2d2b0aecc07fa2c58fc25bfa67cf0a2827ad351d23c45b0c140ed7ca6a7c59  core.cs.db
 b9388e234244680f06bea5410dbbbd0109547e4ba9823be0585b10b5e7644c43  core.en.db
+9e237a0344b20e6788f0afb902dc577d36ea2a062bcf3d3dda58ea16540af3c5  core.de.db
 2ce7d3faaed968e136f7f690c70699479e2070a2aba1427d080a5f64147b3e4c  region.AFRI.cs.free.db
 d9d68256139463fd9930ff42b5cc1525977d5f27f7f907ef604f13709508bbdd  region.BRIT.cs.free.db
 82d03a701c6e513fd5af280e79ed35f054f154962631158269d3815e6b61b83e  region.CZSK.cs.free.db
@@ -20,3 +22,4 @@ cf483a3bb240229c0eada14400b2b37ad36a8f689c6ab4ba7da410c2634ca0b5  region.NORD.cs
 b84ea3baefc059870a76c85c228955985f77c9304cf491b1540f3c6fee0d7075  region.SEAO.cs.free.db
 2d9f4dea172e2dca662f09aa55fe7d911c13bac4119854fe090e5e63889fed81  manifest.v4.json
 b35c6fcf35ddef5758daa390d938d302140642c121d9fe6a9adcff5fc9358c13  manifest.v4.en.json
+e341d3e2895732a0dcfc845720c582a6296cfc55e7ace6bba8455991af1bfad8  manifest.v4.de.json

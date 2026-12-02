@@ -1,3 +1,5 @@
+import 'curated_de.dart';
+
 /// English labels of the hand-made cards (`mockCastPool`, `motifPools`),
 /// by id. Pack cards bring their own titles in the content language; these
 /// are the fallback the pickers show before the packs load or where a
@@ -30,3 +32,10 @@ const curatedLabelsEn = <String, String>{
   'ending-happy-together': 'Happy together forever', 'ending-kiss-wakes': 'A kiss wakes the kingdom', 'ending-leapfrog': 'Cleverness jumps highest',
   'ending-curse-broken': 'The curse is broken', 'ending-welcomed-home': 'Welcomed home', 'ending-slipper': 'The lost slipper',
 };
+
+/// The hand-made cards' labels in [lang] (not Czech, which they're written
+/// in); English for a language without its own table.
+Map<String, String> curatedLabelsIn(String lang) => switch (lang) {
+      'de' => curatedLabelsDe,
+      _ => curatedLabelsEn,
+    };
