@@ -9,6 +9,9 @@ import '../packs/pack_providers.dart';
 import '../rag/rag_providers.dart';
 import 'country_names_cs.dart';
 import 'country_names_de.dart';
+import 'country_names_es.dart';
+import 'country_names_fr.dart';
+import 'country_names_pt.dart';
 
 /// One country on the globe, loaded from `assets/geo/countries.json`
 /// (Natural Earth 110m, public domain, built by
@@ -25,11 +28,7 @@ class Country {
 
   /// „z Česka“, „aus der Schweiz“ — for "Vyprávět … →". A country the
   /// table doesn't know keeps its name undeclined. English needs no table.
-  String get from => switch (lang) {
-        'cs' => countryNamesCs[iso]?.$2 ?? 'z $name',
-        'de' => countryNamesDe[iso]?.$2 ?? 'aus $name',
-        _ => _enThe.contains(iso) ? 'from the $name' : 'from $name',
-      };
+  String get from => lang == 'en' ? (_enThe.contains(iso) ? 'from the $name' : 'from $name') : _countryNames[lang]?[iso]?.$2 ?? '${_fromWord[lang] ?? 'from'} $name';
   final double lat;
   final double lon;
 
@@ -62,13 +61,7 @@ class Country {
   factory Country.fromJson(Map<String, dynamic> j, {String lang = 'cs'}) => Country(
         iso: j['i'] as String,
         // Natural Earth's names are English, a few of them abbreviated
-        name: switch (lang) {
-          'cs' => countryNamesCs[j['i']]?.$1,
-          'de' => countryNamesDe[j['i']]?.$1,
-          _ => null,
-        } ??
-            _neFull[j['n']] ??
-            j['n'] as String,
+        name: _countryNames[lang]?[j['i']]?.$1 ?? _neFull[j['n']] ?? j['n'] as String,
         lang: lang,
         lat: (j['a'] as num).toDouble(),
         lon: (j['o'] as num).toDouble(),
@@ -162,6 +155,20 @@ class CountryIndex {
 /// screen that loads it itself can only ever be pumped in its loading
 /// state.
 final countryIndexProvider = FutureProvider<CountryIndex>((ref) => CountryIndex.load(lang: ref.watch(appLangProvider)));
+
+/// Name and "from" (with the preposition and, where the language wants it,
+/// the article: „z Česka“, „aus der Schweiz“, „do Brasil“, „du Japon“) per
+/// language. English has no table: Natural Earth's names plus [_enThe].
+const _countryNames = <String, Map<String, (String name, String from)>>{
+  'cs': countryNamesCs,
+  'de': countryNamesDe,
+  'pt': countryNamesPt,
+  'es': countryNamesEs,
+  'fr': countryNamesFr,
+};
+
+/// The bare preposition for a country a table doesn't know.
+const _fromWord = {'cs': 'z', 'de': 'aus', 'pt': 'de', 'es': 'de', 'fr': 'de'};
 
 /// Countries English names with "the" (from the Netherlands).
 const _enThe = {'AE', 'BS', 'CD', 'CF', 'DO', 'FK', 'GM', 'NL', 'PH', 'SB', 'TF', 'GB', 'US'};

@@ -60,7 +60,7 @@ class PackSound {
   final String id;
   final String kind; // music | creature | action
   final String key; // environment for music, catalog key otherwise
-  final String label; // Czech, for the button
+  final String label; // in the content language (else English, else Czech), for the button
   final String? mood; // calm | tense (music only)
   final Set<String> match; // motif tags / environments / creatures it belongs to
 }
@@ -131,8 +131,13 @@ class RagStore {
     return store;
   }
 
-  /// [lang] when [assets] carry its core pack, else Czech.
-  static String contentLangOf(Iterable<String> assets, String lang) => assets.any((a) => a.endsWith('/core.$lang.db') || a == 'core.$lang.db') ? lang : 'cs';
+  /// [lang] when [assets] carry its core pack, else English (a reader of a
+  /// language we have no tales in yet is likelier to follow English than
+  /// Czech), else Czech, which every build has.
+  static String contentLangOf(Iterable<String> assets, String lang) {
+    bool has(String l) => assets.any((a) => a.endsWith('/core.$l.db') || a == 'core.$l.db');
+    return has(lang) ? lang : has('en') ? 'en' : 'cs';
+  }
 
   /// `core.cs.db`, `region.CZSK.cs.free.db`, `region.CZSK.cs.p1.db` … — the
   /// language is the dot-separated part after the pack's code. A file that
@@ -391,13 +396,12 @@ class RagStore {
   List<PackSound> sounds() => _sounds ??= [
         for (final db in _dbs)
           ...() {
-            // label_<lang> where the pack has the column, else the Czech one
-            for (final col in {'label_$lang', 'label_cs'}) {
-              try {
-                return db.select('SELECT id, kind, key, mood, $col AS label, match FROM sounds ORDER BY id');
-              } on SqliteException {
-                continue;
-              }
+            // label_<lang>, else English, else Czech — per row (a column
+            // may be there but empty), among the columns this pack has
+            final cols = {for (final r in db.select('PRAGMA table_info(sounds)')) r['name'] as String};
+            final label = [for (final l in {lang, 'en', 'cs'}) if (cols.contains('label_$l')) 'label_$l'];
+            if (label.isNotEmpty) {
+              return db.select('SELECT id, kind, key, mood, ${label.length == 1 ? label.single : 'COALESCE(${label.join(', ')})'} AS label, match FROM sounds ORDER BY id');
             }
             return const <Row>[];
           }()
