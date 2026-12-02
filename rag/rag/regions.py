@@ -20,21 +20,21 @@ from .continents import CONTINENT_OF
 
 # Pořadí je pořadí v appce i v reportech: doma, Evropa, Asie, Afrika, Amerika.
 NAMES: dict[str, dict[str, str]] = {
-    "CZSK": {"cs": "Česko a Slovensko", "en": "Czechia and Slovakia"},
-    "DACH": {"cs": "Německy mluvící země", "en": "German-speaking lands"},
-    "BRIT": {"cs": "Britské ostrovy", "en": "British Isles"},
-    "FRBX": {"cs": "Francie a Benelux", "en": "France and Benelux"},
-    "IBER": {"cs": "Iberie", "en": "Iberia"},
-    "MEDI": {"cs": "Itálie, Řecko a Balkán", "en": "Italy, Greece and the Balkans"},
-    "NORD": {"cs": "Sever", "en": "The North"},
-    "EAST": {"cs": "Východní Evropa a Kavkaz", "en": "Eastern Europe and the Caucasus"},
-    "INDI": {"cs": "Indie a jižní Asie", "en": "India and South Asia"},
-    "EASI": {"cs": "Východní Asie", "en": "East Asia"},
-    "SEAO": {"cs": "Jihovýchodní Asie a Oceánie", "en": "Southeast Asia and Oceania"},
-    "MEAS": {"cs": "Blízký východ a Střední Asie", "en": "Middle East and Central Asia"},
-    "AFRI": {"cs": "Afrika", "en": "Africa"},
-    "NAMC": {"cs": "Severní Amerika a Karibik", "en": "North America and the Caribbean"},
-    "SAME": {"cs": "Jižní Amerika", "en": "South America"},
+    "CZSK": {"cs": "Česko a Slovensko", "en": "Czechia and Slovakia", "de": "Tschechien und Slowakei"},
+    "DACH": {"cs": "Německy mluvící země", "en": "German-speaking lands", "de": "Deutschsprachige Länder"},
+    "BRIT": {"cs": "Britské ostrovy", "en": "British Isles", "de": "Britische Inseln"},
+    "FRBX": {"cs": "Francie a Benelux", "en": "France and Benelux", "de": "Frankreich und Benelux"},
+    "IBER": {"cs": "Iberie", "en": "Iberia", "de": "Iberien"},
+    "MEDI": {"cs": "Itálie, Řecko a Balkán", "en": "Italy, Greece and the Balkans", "de": "Italien, Griechenland und Balkan"},
+    "NORD": {"cs": "Sever", "en": "The North", "de": "Der Norden"},
+    "EAST": {"cs": "Východní Evropa a Kavkaz", "en": "Eastern Europe and the Caucasus", "de": "Osteuropa und Kaukasus"},
+    "INDI": {"cs": "Indie a jižní Asie", "en": "India and South Asia", "de": "Indien und Südasien"},
+    "EASI": {"cs": "Východní Asie", "en": "East Asia", "de": "Ostasien"},
+    "SEAO": {"cs": "Jihovýchodní Asie a Oceánie", "en": "Southeast Asia and Oceania", "de": "Südostasien und Ozeanien"},
+    "MEAS": {"cs": "Blízký východ a Střední Asie", "en": "Middle East and Central Asia", "de": "Naher Osten und Zentralasien"},
+    "AFRI": {"cs": "Afrika", "en": "Africa", "de": "Afrika"},
+    "NAMC": {"cs": "Severní Amerika a Karibik", "en": "North America and the Caribbean", "de": "Nordamerika und Karibik"},
+    "SAME": {"cs": "Jižní Amerika", "en": "South America", "de": "Südamerika"},
 }
 
 # Evropa a Asie ručně; mikrostáty a závislá území k sousedovi, jehož
