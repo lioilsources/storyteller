@@ -1,4 +1,7 @@
 import 'curated_de.dart';
+import 'curated_es.dart';
+import 'curated_fr.dart';
+import 'curated_pt.dart';
 
 /// English labels of the hand-made cards (`mockCastPool`, `motifPools`),
 /// by id. Pack cards bring their own titles in the content language; these
@@ -37,5 +40,8 @@ const curatedLabelsEn = <String, String>{
 /// in); English for a language without its own table.
 Map<String, String> curatedLabelsIn(String lang) => switch (lang) {
       'de' => curatedLabelsDe,
+      'pt' => curatedLabelsPt,
+      'es' => curatedLabelsEs,
+      'fr' => curatedLabelsFr,
       _ => curatedLabelsEn,
     };

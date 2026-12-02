@@ -1,9 +1,9 @@
 [
-{"code":"EU","n":"Evropa","n_en":"Europe","n_de":"Europa","isos":["AL","AT","BA","BE","BG","BY","CH","CZ","DE","DK","EE","ES","FI","FR","GB","GR","HR","HU","IE","IS","IT","LT","LU","LV","MD","ME","MK","NL","NO","PL","PT","RO","RS","SE","SI","SK","UA","XK"],"hero":"FR","o":12,"a":52,"minZoom":2.6,"zoomTo":3.6},
-{"code":"CAR","n":"Karibik a Střední Amerika","n_en":"Caribbean and Central America","n_de":"Karibik und Mittelamerika","isos":["BS","BZ","CR","CU","DO","GT","HN","HT","JM","NI","PA","PR","SV","TT"],"hero":"GT","o":-80,"a":16,"minZoom":3.2,"zoomTo":4.2},
-{"code":"SEA","n":"Jihovýchodní Asie","n_en":"Southeast Asia","n_de":"Südostasien","isos":["BN","ID","KH","LA","MM","MY","PH","TH","TL","VN"],"hero":"KH","o":112,"a":6,"minZoom":2,"zoomTo":2.6},
-{"code":"WAF","n":"Západní Afrika","n_en":"West Africa","n_de":"Westafrika","isos":["BF","BJ","CI","GH","GM","GN","GW","LR","NG","SL","SN","TG"],"hero":"GH","o":-3,"a":9,"minZoom":2.6,"zoomTo":3.4},
-{"code":"LEV","n":"Blízký východ","n_en":"Middle East","n_de":"Naher Osten","isos":["AE","CY","IL","IQ","JO","KW","LB","PS","QA","SY"],"hero":"JO","o":41,"a":31,"minZoom":3,"zoomTo":4},
-{"code":"CAU","n":"Kavkaz","n_en":"Caucasus","n_de":"Kaukasus","isos":["AM","AZ","GE"],"hero":"GE","o":45,"a":41.5,"minZoom":4.5,"zoomTo":6},
-{"code":"PAC","n":"Tichomoří","n_en":"Pacific","n_de":"Pazifik","isos":["FJ","NC","SB","VU"],"hero":"FJ","o":166,"a":-15,"minZoom":2.6,"zoomTo":3.4}
+{"code":"EU","n":"Evropa","n_en":"Europe","n_de":"Europa","n_pt":"Europa","n_es":"Europa","n_fr":"Europe","isos":["AL","AT","BA","BE","BG","BY","CH","CZ","DE","DK","EE","ES","FI","FR","GB","GR","HR","HU","IE","IS","IT","LT","LU","LV","MD","ME","MK","NL","NO","PL","PT","RO","RS","SE","SI","SK","UA","XK"],"hero":"FR","o":12,"a":52,"minZoom":2.6,"zoomTo":3.6},
+{"code":"CAR","n":"Karibik a Střední Amerika","n_en":"Caribbean and Central America","n_de":"Karibik und Mittelamerika","n_pt":"Caribe e América Central","n_es":"Caribe y Centroamérica","n_fr":"Caraïbes et Amérique centrale","isos":["BS","BZ","CR","CU","DO","GT","HN","HT","JM","NI","PA","PR","SV","TT"],"hero":"GT","o":-80,"a":16,"minZoom":3.2,"zoomTo":4.2},
+{"code":"SEA","n":"Jihovýchodní Asie","n_en":"Southeast Asia","n_de":"Südostasien","n_pt":"Sudeste Asiático","n_es":"Sudeste Asiático","n_fr":"Asie du Sud-Est","isos":["BN","ID","KH","LA","MM","MY","PH","TH","TL","VN"],"hero":"KH","o":112,"a":6,"minZoom":2,"zoomTo":2.6},
+{"code":"WAF","n":"Západní Afrika","n_en":"West Africa","n_de":"Westafrika","n_pt":"África Ocidental","n_es":"África Occidental","n_fr":"Afrique de l’Ouest","isos":["BF","BJ","CI","GH","GM","GN","GW","LR","NG","SL","SN","TG"],"hero":"GH","o":-3,"a":9,"minZoom":2.6,"zoomTo":3.4},
+{"code":"LEV","n":"Blízký východ","n_en":"Middle East","n_de":"Naher Osten","n_pt":"Oriente Médio","n_es":"Oriente Medio","n_fr":"Moyen-Orient","isos":["AE","CY","IL","IQ","JO","KW","LB","PS","QA","SY"],"hero":"JO","o":41,"a":31,"minZoom":3,"zoomTo":4},
+{"code":"CAU","n":"Kavkaz","n_en":"Caucasus","n_de":"Kaukasus","n_pt":"Cáucaso","n_es":"Cáucaso","n_fr":"Caucase","isos":["AM","AZ","GE"],"hero":"GE","o":45,"a":41.5,"minZoom":4.5,"zoomTo":6},
+{"code":"PAC","n":"Tichomoří","n_en":"Pacific","n_de":"Pazifik","n_pt":"Pacífico","n_es":"Pacífico","n_fr":"Pacifique","isos":["FJ","NC","SB","VU"],"hero":"FJ","o":166,"a":-15,"minZoom":2.6,"zoomTo":3.4}
 ]

@@ -21,7 +21,7 @@ const bundledManifestAsset = 'assets/rag/packs/manifest.v4.json';
 String bundledManifestAssetFor(String lang) => '${RagStore.packDir}${PackRepository.manifestName(lang)}';
 
 /// The language of the content (packs, manifest): the UI's when the build
-/// carries its core pack, else Czech (`RagStore.contentLangOf`). Async
+/// carries its core pack, else English, else Czech (`RagStore.contentLangOf`). Async
 /// because it reads the asset manifest; widget tests never resolve it, like
 /// the packs themselves.
 final contentLangProvider = FutureProvider<String>((ref) async {

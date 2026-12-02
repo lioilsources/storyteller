@@ -2,6 +2,9 @@ import 'dart:math';
 
 import '../cast/cast_member.dart';
 import '../l10n/l10n.dart';
+import 'hints_es.dart';
+import 'hints_fr.dart';
+import 'hints_pt.dart';
 
 /// The four beats the parent tells through, in order. They are the same
 /// four the osnova confirmed (§4), reused here as the spine of the live
@@ -170,6 +173,9 @@ const _hintsDe = <StoryBeat, List<String>>{
 Map<StoryBeat, List<String>> _hintsIn(String lang) => switch (lang) {
       'cs' => _hints,
       'de' => _hintsDe,
+      'pt' => hintsPt,
+      'es' => hintsEs,
+      'fr' => hintsFr,
       _ => _hintsEn,
     };
 
@@ -189,7 +195,7 @@ List<String> hintsFor(StoryBeat beat, List<CastMember> cast, {Random? rng, Strin
   if (cast.isEmpty) {
     // Nothing to name: fall back to a neutral word rather than printing
     // the placeholder at a parent mid-story.
-    final hero = switch (lang) { 'cs' => 'hrdina', 'de' => 'die Hauptfigur', _ => 'the hero' };
+    final hero = switch (lang) { 'cs' => 'hrdina', 'de' => 'die Hauptfigur', 'pt' => heroPt, 'es' => heroEs, 'fr' => heroFr, _ => 'the hero' };
     return [for (final h in pool) h.replaceAll('{postava}', hero)];
   }
   return [
