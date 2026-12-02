@@ -29,6 +29,9 @@ HARD_BLOCK: dict[str, tuple[str, ...]] = {
     "sk": ("zabil", "zabiť", "krv", "mŕtvola", "vražda", "bodol", "pištoľ", "mučenie", "samovražda"),
     "de": ("töten", "getötet", "blut", "leiche", "mord", "erstochen", "pistole", "folter", "selbstmord"),
     "pl": ("zabił", "zabić", "krew", "trup", "morderstwo", "dźgnął", "pistolet", "tortury", "samobójstwo"),
+    "pt": ("matar", "matou", "sangue", "cadáver", "assassinato", "esfaqueou", "pistola", "revólver", "tortura", "suicídio"),
+    "es": ("matar", "mató", "sangre", "cadáver", "asesinato", "apuñaló", "pistola", "revólver", "tortura", "suicidio"),
+    "fr": ("tuer", "tué", "tua", "sang", "cadavre", "meurtre", "poignarda", "pistolet", "revolver", "torture", "suicide"),
 }
 
 # Words that mark a hint as *closing* the plot rather than opening it.
@@ -38,6 +41,9 @@ _CLOSING = {
     "sk": ("žili šťastne", "až do smrti", "a bol koniec", "nakoniec"),
     "de": ("und wenn sie nicht gestorben", "am ende", "schließlich", "glücklich bis"),
     "pl": ("żyli długo i szczęśliwie", "koniec", "w końcu", "ostatecznie"),
+    "pt": ("felizes para sempre", "e viveram", "finalmente", "no final"),
+    "es": ("felices para siempre", "y vivieron", "colorín colorado", "finalmente", "al final"),
+    "fr": ("heureux pour toujours", "ils vécurent", "ils se marièrent", "finalement", "à la fin"),
 }
 
 
@@ -55,13 +61,18 @@ class Verdict:
 # ("a" = and, "to" = it, "on" = he).
 _EN_FUNCTION_WORDS = frozenset("the an and of is are was were his her their its with what who when where which that this into from as at in by for".split())
 
+# English function words that are also everyday words in [lang]
+# ("as flores" in Portuguese, "tu as" in French).
+_NATIVE_HOMOGRAPHS = {"pt": frozenset({"as"}), "fr": frozenset({"as"})}
+
 
 def wrong_language(text: str, lang: str) -> bool:
     """True when a non-English [lang] text reads as English."""
     if lang == "en":
         return False
     words = re.findall(r"[a-z]+", text.lower())
-    return sum(w in _EN_FUNCTION_WORDS for w in words) >= 2
+    native = _NATIVE_HOMOGRAPHS.get(lang, frozenset())
+    return sum(w in _EN_FUNCTION_WORDS and w not in native for w in words) >= 2
 
 
 def word_count(text: str) -> int:
@@ -132,4 +143,7 @@ _STOP: dict[str, set[str]] = {
     "sk": {"ktorý", "ktorá", "ktoré", "keď", "tiež", "ako", "bola", "boli", "bolo", "jeho", "jej"},
     "de": {"und", "dass", "aber", "dann", "wenn", "sich", "ihre", "ihren", "sein", "seine", "wurde", "waren"},
     "pl": {"który", "która", "które", "kiedy", "także", "jako", "była", "byli", "było", "jego", "jej", "swoje"},
+    "pt": {"que", "com", "para", "mas", "quando", "então", "seu", "sua", "seus", "suas", "eram", "estava", "foram"},
+    "es": {"que", "con", "para", "pero", "cuando", "entonces", "su", "sus", "eran", "estaba", "fueron", "había"},
+    "fr": {"que", "avec", "pour", "mais", "quand", "alors", "son", "sa", "ses", "leur", "leurs", "était", "étaient"},
 }

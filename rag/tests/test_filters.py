@@ -57,3 +57,18 @@ def test_english_hint_is_rejected_for_czech():
     assert check_hint("A pak se z křoví ozvalo něco, co nikdo nečekal…", "cs").ok
     # Czech words that happen to be English ones must not trip it
     assert check_hint("A pak liška a vlk to viděli, on to ale nevěděl…", "cs").ok
+
+
+def test_pt_es_fr_hints():
+    assert check_hint("As flores e as árvores começaram a cochichar…", "pt").ok
+    assert check_hint("Tu as vu ce que la petite fée cachait ?", "fr").ok
+    assert not check_hint("The fox and the hen ran into the woods…", "pt").ok
+    assert not check_hint("E viveram felizes para sempre.", "pt").ok
+    assert not check_hint("Y fueron felices para siempre, colorín colorado…", "es").ok
+    assert not check_hint("Le loup voulait tuer la petite chèvre…", "fr").ok
+
+
+def test_language_style_lines():
+    from rag.verbalize import with_style
+    assert "você" in with_style("S", "pt") and "vosotros" in with_style("S", "es")
+    assert with_style("S", "de") == "S"
