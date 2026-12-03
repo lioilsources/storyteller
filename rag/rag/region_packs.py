@@ -59,7 +59,13 @@ MIN_APP_VERSION = "1.7.0"
 # s nimi jde na konec fronty.
 STATIC_CHECKS = frozenset({"kind", "motifs", "cards", "characters", "texts"})
 # Free díly všech regionů jsou v binárce, ať glóbus po instalaci svítí všude.
-BUNDLED = frozenset(regions.ORDER)
+BUNDLED = frozenset(regions.ORDER)  # cs: free tens ship in the binary
+
+
+def bundled(lang: str) -> frozenset[str]:
+    """Regions whose free ten ships in the app binary; other languages download
+    theirs (only core.<lang>.db + manifest are bundled)."""
+    return BUNDLED if lang == "cs" else frozenset()
 
 
 class PackError(Exception):
@@ -187,7 +193,11 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"lang": lang, "regions": {}}
     extend_queues(state, c)
 
-    manifest_path = dist / "manifest.v4.json"
+    # cs keeps the original file names; other languages get their own
+    # manifest, sizes and zip names so they never overwrite cs in the release
+    sfx = "" if lang == "cs" else f".{lang}"
+    tag = "" if lang == "cs" else f"-{lang}"
+    manifest_path = dist / f"manifest.v4{sfx}.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     if plan_only:
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -201,7 +211,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
         manifest["scenes"] = json.loads(old.read_text(encoding="utf-8")).get("scenes", {})
     manifest.setdefault("scenes", {})
     mr = manifest.setdefault("regions", {})
-    sizes_path = dist / "sizes.v4.json"
+    sizes_path = dist / f"sizes.v4{sfx}.json"
     sizes = json.loads(sizes_path.read_text(encoding="utf-8")) if sizes_path.exists() else {}
     kw = dict(tales_path=tales_path, embed=embed, embed_model=embed_model, embed_ver=embed_ver, images_dir=images_dir, scene_images_dir=scene_images_dir)
     vectors = embed is not None
@@ -232,7 +242,7 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
                 continue
             r["free"] = {"tales": picked}
             taken |= set(picked)
-        free = build(k, "free", r["free"]["tales"], r["free"], lambda v: f"free-v2/region-{low}-free-v{v}.zip", FREE_TALES, k in BUNDLED)
+        free = build(k, "free", r["free"]["tales"], r["free"], lambda v: f"free-v2/region-{low}{tag}-free-v{v}.zip", FREE_TALES, k in bundled(lang))
         parts = r.setdefault("parts", [])
         while True:
             picked = _take(c, r["queue"], taken, PART_TALES, "B", waive)
@@ -243,9 +253,9 @@ def build_all(lang: str, only: set[str] | None, *, embed: EmbedFn | None, embed_
         mparts = []
         for i, p in enumerate(parts):
             n = i + 1
-            built = build(k, f"p{n}", p["tales"], p, lambda v, n=n: f"region-{low}-p{n}-v{v}/{low}-p{n}.zip", PART_TALES, False)
+            built = build(k, f"p{n}", p["tales"], p, lambda v, n=n: f"region-{low}-p{n}{tag}-v{v}/{low}-p{n}{tag}.zip", PART_TALES, False)
             mparts.append({"n": n, "product_id": f"pack_{low}_{n}", **_entry(built)})
-        mr[low] = {"name": regions.NAMES[k], "bundled": k in BUNDLED, "countries": sorted({c.country(ref) for ref in r["queue"] if ref in c.tales}), "free": _entry(free), "parts": mparts}
+        mr[low] = {"name": regions.NAMES[k], "bundled": k in bundled(lang), "countries": sorted({c.country(ref) for ref in r["queue"] if ref in c.tales}), "free": _entry(free), "parts": mparts}
     manifest["regions"] = {k.lower(): mr[k.lower()] for k in regions.ORDER if k.lower() in mr}
 
     # Země: kolik pohádek je v kterém dílu — glóbus to ukazuje bez stahování.
@@ -323,7 +333,7 @@ def main() -> None:
         free = [o for o in rows if o["pack"] == "free"]
         log(f"region_packs: fronta {len(rows)} pohádek → {out}; free {len(free)}, z toho úrovní A dnes projde {sum(not o['missing'] for o in free)}")
         return
-    log(f"region_packs: manifest s {len(m.get('regions', {}))} regiony a {len(m.get('countries', {}))} zeměmi → {dist / 'manifest.v4.json'}")
+    log(f"region_packs: manifest s {len(m.get('regions', {}))} regiony a {len(m.get('countries', {}))} zeměmi → {dist / ('manifest.v4.json' if args.lang == 'cs' else f'manifest.v4.{args.lang}.json')}")
 
 
 if __name__ == "__main__":

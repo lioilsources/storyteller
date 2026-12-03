@@ -120,7 +120,7 @@ CREATE TABLE motif_creatures (motif_id TEXT NOT NULL REFERENCES motifs(id), crea
 -- internal/audiogen/cmd/render-audio. kind = music | creature | action;
 -- key = environment (music) or catalog key; match = JSON array of motif
 -- tags / environments / creatures that make the app offer it. No speech.
-CREATE TABLE sounds (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, mood TEXT, label_cs TEXT NOT NULL, match TEXT NOT NULL DEFAULT '[]', m4a BLOB NOT NULL);
+CREATE TABLE sounds (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, mood TEXT, label_cs TEXT NOT NULL, label_en TEXT, match TEXT NOT NULL DEFAULT '[]', m4a BLOB NOT NULL);
 -- Scene illustrations (scene_prompts rendered with a generic hero), same format.
 CREATE TABLE scene_images (scene_id TEXT PRIMARY KEY REFERENCES scene_prompts(id), jpeg BLOB NOT NULL);
 -- Zdrojové pohádky, ze kterých pack má motivy (z rag/data/tales.jsonl):
@@ -355,7 +355,7 @@ vzít zvuky postav a podněty děje (motif_sound_rows). Returns row counts."""
 
         if sounds_dir and audio_catalog and sounds_dir.is_dir() and audio_catalog.exists():
             srows = sound_rows(audio_catalog, sounds_dir)
-            conn.executemany("INSERT INTO sounds VALUES (?,?,?,?,?,?,?)", srows)
+            conn.executemany("INSERT INTO sounds (id, kind, key, mood, label_cs, label_en, match, m4a) VALUES (?,?,?,?,?,?,?,?)", srows)
             counts["sounds"] = len(srows)
 
     conn.execute(
@@ -503,21 +503,22 @@ def motif_sound_rows(data_dir: Path = DATA_DIR) -> list[tuple[str, str, str, str
 
 
 def sound_rows(catalog: Path, sounds_dir: Path) -> list[tuple]:
-    """(id, kind, key, mood, label_cs, match, m4a) for every rendered sound in the catalog."""
+    """(id, kind, key, mood, label_cs, label_en, match, m4a) for every rendered sound in the catalog.
+    label_en is None where the catalog has no "en" (the app then falls back to label_cs)."""
     c = json.loads(catalog.read_text(encoding="utf-8"))
     rows: list[tuple] = []
 
-    def add(sid: str, kind: str, key: str, mood: str | None, label: str, match: list[str]) -> None:
+    def add(sid: str, kind: str, key: str, mood: str | None, label: str, label_en: str | None, match: list[str]) -> None:
         f = sounds_dir / f"{sid}.m4a"
         if f.exists():
-            rows.append((sid, kind, key, mood, label, json.dumps(match, ensure_ascii=False), f.read_bytes()))
+            rows.append((sid, kind, key, mood, label, label_en, json.dumps(match, ensure_ascii=False), f.read_bytes()))
 
     for env, e in c["music"]["environments"].items():
         for mood in c["music"]["moods"]:
-            add(f"music-{env}-{mood}", "music", env, mood, e["cs"], [env])
+            add(f"music-{env}-{mood}", "music", env, mood, e["cs"], e.get("en"), [env])
     for kind, section in (("creature", "creatures"), ("action", "actions")):
         for key, e in c["sfx"][section].items():
-            add(f"{kind}-{key}", kind, key, None, e["cs"], e.get("match", []))
+            add(f"{kind}-{key}", kind, key, None, e["cs"], e.get("en"), e.get("match", []))
     return rows
 
 

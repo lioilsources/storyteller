@@ -116,7 +116,7 @@ def test_sounds_go_into_the_core_pack(tmp_path: Path):
     cat = tmp_path / "catalog.json"
     cat.write_text(json.dumps({
         "music": {"moods": {"calm": "", "tense": ""}, "environments": {"forest": {"cs": "Les", "prompt": "p"}}},
-        "sfx": {"creatures": {"fox": {"cs": "Liška", "prompt": "p", "match": ["fox"]}}, "actions": {"magic": {"cs": "Kouzlo", "prompt": "p", "match": ["magic"]}}},
+        "sfx": {"creatures": {"fox": {"cs": "Liška", "en": "Fox", "prompt": "p", "match": ["fox"]}}, "actions": {"magic": {"cs": "Kouzlo", "prompt": "p", "match": ["magic"]}}},
     }), encoding="utf-8")
     snd = tmp_path / "sounds"
     snd.mkdir()
@@ -126,8 +126,8 @@ def test_sounds_go_into_the_core_pack(tmp_path: Path):
                  transitions_path=None, scene_prompts_path=None, embed=None, sounds_dir=snd, audio_catalog=cat)
     assert core["sounds"] == 2
     conn = open_pack(tmp_path / "core.cs.db", with_vec=False)
-    assert conn.execute("SELECT kind, key, mood, label_cs, match FROM sounds ORDER BY id").fetchall() == [
-        ("creature", "fox", None, "Liška", '["fox"]'), ("music", "forest", "calm", "Les", '["forest"]')]
+    assert conn.execute("SELECT kind, key, mood, label_cs, label_en, match FROM sounds ORDER BY id").fetchall() == [
+        ("creature", "fox", None, "Liška", "Fox", '["fox"]'), ("music", "forest", "calm", "Les", None, '["forest"]')]
 
 
 
