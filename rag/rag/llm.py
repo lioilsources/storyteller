@@ -48,6 +48,10 @@ class LLM:
     concurrency: int = field(default_factory=lambda: int(os.environ.get("LITELLM_CONCURRENCY", "8")))
     max_attempts: int = 3
     no_think: bool = field(default_factory=lambda: os.environ.get("LITELLM_NO_THINK", "") == "1")
+    # seconds to wait for an unreachable server before failing a request; 0 disables
+    outage_wait: float = field(default_factory=lambda: float(os.environ.get("LITELLM_OUTAGE_WAIT", "86400")))
+    outage_poll: float = 30.0
+    retry_backoff: float = 1.5
     transport: httpx.BaseTransport | None = None  # tests inject a MockTransport
     _use_json_schema: bool = True
 
@@ -98,7 +102,9 @@ class LLM:
     def _call(self, client: httpx.Client, system: str, user: str, schema: type[T]) -> T:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         last: Exception | None = None
-        for attempt in range(self.max_attempts):
+        attempt = 0
+        while attempt < self.max_attempts:
+            attempt += 1
             try:
                 content = self._post(client, messages, schema)
                 return schema.model_validate_json(_strip_fences(content))
@@ -116,13 +122,42 @@ class LLM:
                     continue
                 last = e
                 if e.response.status_code in (429, 500, 502, 503, 504):
-                    time.sleep(1.5 * (attempt + 1))
+                    if e.response.status_code != 429 and self._wait_while_down(client):
+                        attempt -= 1  # an outage is not the request's fault
+                        continue
+                    time.sleep(self.retry_backoff * attempt)
                     continue
                 raise LLMError(f"llm: {e.response.status_code}: {e.response.text[:300]}") from e
             except httpx.TransportError as e:
                 last = e
-                time.sleep(1.5 * (attempt + 1))
+                if self._wait_while_down(client):
+                    attempt -= 1  # an outage is not the request's fault
+                    continue
+                time.sleep(self.retry_backoff * attempt)
         raise LLMError(f"llm: gave up after {self.max_attempts} attempts: {last}")
+
+    def _up(self, client: httpx.Client) -> bool:
+        try:
+            r = client.get(f"{self.base_url}/models", headers=self._headers(), timeout=10)
+            return r.status_code == 200
+        except httpx.HTTPError:
+            return False
+
+    def _wait_while_down(self, client: httpx.Client) -> bool:
+        """If the server is unreachable, block until it is back (up to outage_wait seconds).
+
+        Returns True when the server was down and came back, so the caller retries without
+        spending an attempt; False when it is up (the error was the request's own) or the
+        wait ran out. Keeps an outage between GPU windows from turning a whole run into failures.
+        """
+        if self.outage_wait <= 0 or self._up(client):
+            return False
+        deadline = time.monotonic() + self.outage_wait
+        while time.monotonic() < deadline:
+            time.sleep(self.outage_poll)
+            if self._up(client):
+                return True
+        return False
 
     def _post(self, client: httpx.Client, messages: list[dict[str, str]], schema: type[BaseModel]) -> str:
         r = client.post(f"{self.base_url}/chat/completions", headers=self._headers(), json=self._body(messages, schema))
