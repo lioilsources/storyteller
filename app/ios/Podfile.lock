@@ -28,11 +28,11 @@ DEPENDENCIES:
   - in_app_purchase_storekit (from `.symlinks/plugins/in_app_purchase_storekit/darwin`)
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - just_audio (from `.symlinks/plugins/just_audio/darwin`)
+  - onnxruntime-c (from `vendor/onnxruntime-c.podspec.json`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
 
 SPEC REPOS:
   trunk:
-    - onnxruntime-c
     - onnxruntime-objc
 
 EXTERNAL SOURCES:
@@ -48,6 +48,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/integration_test/ios"
   just_audio:
     :path: ".symlinks/plugins/just_audio/darwin"
+  onnxruntime-c:
+    :podspec: vendor/onnxruntime-c.podspec.json
   package_info_plus:
     :path: ".symlinks/plugins/package_info_plus/ios"
 
@@ -58,10 +60,10 @@ SPEC CHECKSUMS:
   in_app_purchase_storekit: 22cca7d08eebca9babdf4d07d0baccb73325d3c8
   integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
   just_audio: 4e391f57b79cad2b0674030a00453ca5ce817eed
-  onnxruntime-c: 3174c63a963d9abbc2bf9627e3d622819c0ed5f7
+  onnxruntime-c: de3045be79d04c12b8b9dcc58340a49ac3baf40e
   onnxruntime-objc: 1254d12f8160e562e7693ff17f5aa3dd17dc409e
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
 
-PODFILE CHECKSUM: 5b2c0030d8cba68b86bb8e633ce90304a6f94a40
+PODFILE CHECKSUM: a05c1935a65f2355a016241b2a00e2787c5bb3eb
 
 COCOAPODS: 1.16.2

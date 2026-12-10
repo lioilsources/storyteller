@@ -30,6 +30,11 @@ flutter_ios_podfile_setup
 target 'Runner' do
   use_frameworks! :linkage => :static
 
+  # download.onnxruntime.ai serves a certificate for *.azureedge.net and
+  # `pod install` fails (microsoft/onnxruntime#34408). The same 1.23.0 pod
+  # archive, bit for bit, is mirrored in this repo's releases.
+  pod 'onnxruntime-c', :podspec => 'vendor/onnxruntime-c.podspec.json'
+
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
