@@ -73,3 +73,10 @@ def test_language_style_lines():
     from rag.verbalize import with_style
     assert "você" in with_style("S", "pt") and "vosotros" in with_style("S", "es")
     assert with_style("S", "de") == "S"
+
+
+def test_es_rejects_vosotros_forms():
+    assert not check_hint("¿Qué haríais vosotros para tapar el hueco?", "es").ok
+    assert not check_hint("De repente, una tormenta os separó en el cielo…", "es").ok
+    assert check_hint("¿Qué harían ustedes para tapar el hueco?", "es").ok
+    assert check_hint("Contó seis estrellas sobre el mar…", "es").ok

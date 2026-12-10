@@ -75,6 +75,24 @@ def wrong_language(text: str, lang: str) -> bool:
     return sum(w in _EN_FUNCTION_WORDS and w not in native for w in words) >= 2
 
 
+# Forms the language style forbids: Spain-only "vosotros" (pronouns and the
+# -áis/-éis/-íais verb endings) in neutral Latin American Spanish.
+_WRONG_REGISTER = {"es": re.compile(r"(?<!\w)(vosotr[oa]s|os|vuestr[oa]s?|\w+(?:áis|éis|íais|ais|eis)\b)(?!\w)")}
+# Plain words that only look like vosotros forms.
+_REGISTER_OK = {"es": frozenset({"seis"})}
+
+
+def wrong_register(text: str, lang: str) -> str | None:
+    pat = _WRONG_REGISTER.get(lang)
+    if pat is None:
+        return None
+    ok = _REGISTER_OK.get(lang, frozenset())
+    for m in pat.finditer(text.lower()):
+        if m.group(1) not in ok:
+            return m.group(1)
+    return None
+
+
 def word_count(text: str) -> int:
     return len(re.findall(r"\w+(?:[-'’]\w+)*", text, flags=re.UNICODE))
 
@@ -100,6 +118,8 @@ def check_hint(text: str, lang: str, max_words: int = 15) -> Verdict:
         return Verdict(False, "empty")
     if wrong_language(t, lang):
         return Verdict(False, f"not {lang}")
+    if (w := wrong_register(t, lang)):
+        return Verdict(False, f"wrong register: {w!r}")
     if not is_single_sentence(t):
         return Verdict(False, "more than one sentence")
     n = word_count(t)
