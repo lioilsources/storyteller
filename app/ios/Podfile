@@ -32,8 +32,10 @@ target 'Runner' do
 
   # download.onnxruntime.ai serves a certificate for *.azureedge.net and
   # `pod install` fails (microsoft/onnxruntime#34408). The same 1.23.0 pod
-  # archive, bit for bit, is mirrored in this repo's releases.
+  # archives, bit for bit, are mirrored in this repo's release
+  # vendor-onnxruntime-c-1.23.0.
   pod 'onnxruntime-c', :podspec => 'vendor/onnxruntime-c.podspec.json'
+  pod 'onnxruntime-objc', :podspec => 'vendor/onnxruntime-objc.podspec.json'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
