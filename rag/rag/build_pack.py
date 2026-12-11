@@ -17,6 +17,7 @@ and the client must refuse it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import re
@@ -25,6 +26,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from . import sound_master
 from .embed import DIM, quantize_int8
 from .io import DATA_DIR, log, read_jsonl
 from .schemas import Hint, ScenePrompt, TaleRecord, Transition, Verbalization
@@ -510,11 +512,20 @@ def sound_rows(catalog: Path, sounds_dir: Path) -> list[tuple]:
     has no "<l>" (the app falls back label_<l> → label_en → label_cs)."""
     c = json.loads(catalog.read_text(encoding="utf-8"))
     rows: list[tuple] = []
+    ok = sound_master.passed(sounds_dir)
+    if not ok:
+        raise SystemExit(f"build_pack: {sounds_dir} has no {sound_master.LEVELS}: run `python -m rag.sound_master` first")
+    rejected: list[str] = []
 
     def add(sid: str, kind: str, key: str, mood: str | None, e: dict, match: list[str]) -> None:
         f = sounds_dir / f"{sid}.m4a"
-        if f.exists():
-            rows.append((sid, kind, key, mood, e["cs"], *(e.get(l) for l in SOUND_LABEL_LANGS), json.dumps(match, ensure_ascii=False), f.read_bytes()))
+        if not f.exists():
+            return
+        data = f.read_bytes()
+        if ok.get(sid) != hashlib.sha256(data).hexdigest():
+            rejected.append(sid)  # never levelled, failed the gate, or changed since
+            return
+        rows.append((sid, kind, key, mood, e["cs"], *(e.get(l) for l in SOUND_LABEL_LANGS), json.dumps(match, ensure_ascii=False), data))
 
     for env, e in c["music"]["environments"].items():
         for mood in c["music"]["moods"]:
@@ -522,6 +533,8 @@ def sound_rows(catalog: Path, sounds_dir: Path) -> list[tuple]:
     for kind, section in (("creature", "creatures"), ("action", "actions")):
         for key, e in c["sfx"][section].items():
             add(f"{kind}-{key}", kind, key, None, e, e.get("match", []))
+    if rejected:
+        raise SystemExit(f"build_pack: {len(rejected)} sounds did not pass rag.sound_master: {', '.join(sorted(rejected)[:10])}")
     return rows
 
 
