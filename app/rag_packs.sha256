@@ -1,4 +1,4 @@
-# release: rag-packs-es-1
+# release: rag-packs-cs-14
 # rag.region_packs 2026-10-11 (balíčky v2): binárka = core (181 zvuků) + free desítky všech 15 regionů (150 pohádek, 98 zemí; scény, nápovědy, zvuky postav a děje) + manifest.v4.json (první start bez internetu). Proti cs-12 vyměněno 18 ne-pohádek v 10 regionech (free verze 2). Placené díly ze storyteller-content.
 # rag-packs-en-1 (2026-11-28): soubory z cs-13 beze změny + core.en.db a manifest.v4.en.json (angličtina: přibalený jen core, 15 free regionů en se stahuje, bundled:false).
 # rag-packs-de-2 (2026-12-02): soubory z en-1 beze změny + core.de.db a manifest.v4.de.json (s name.de u regionů); free regiony de se stahují.
@@ -6,27 +6,28 @@
 # rag-packs-pt-1 (2026-12-10): soubory z de-3 beze změny + core.pt.db a manifest.v4.pt.json (brazilská portugalština, name.pt u regionů); free regiony pt se stahují.
 # rag-packs-en-2 (2026-12-10): jako pt-1, jen manifest.v4.en.json a .de.json ukazují na v2 (placené CZSK s doplněnými nápovědami úrovně B, free desítky se zvuky akcí).
 # rag-packs-es-1 (2026-12-11): soubory z en-2 beze změny + core.es.db a manifest.v4.es.json (neutrální latinskoamerická španělština, name.es u regionů); free regiony es se stahují.
-1a2d2b0aecc07fa2c58fc25bfa67cf0a2827ad351d23c45b0c140ed7ca6a7c59  core.cs.db
-b9388e234244680f06bea5410dbbbd0109547e4ba9823be0585b10b5e7644c43  core.en.db
-259a56a3a77cca121fbe9d03845fc524ac5a01fcf42404894762b2a9311f5c29  core.de.db
-7b2a76ce62eb3096cdb20616f9c2844cdf4cbb7263d9f90b841a260a2e95f9a9  core.pt.db
-4bdacce4fc9f89f026b982b1c73d22e19cdf58eb17e49b6e98f0300e0f5d8a77  core.es.db
-2ce7d3faaed968e136f7f690c70699479e2070a2aba1427d080a5f64147b3e4c  region.AFRI.cs.free.db
-d9d68256139463fd9930ff42b5cc1525977d5f27f7f907ef604f13709508bbdd  region.BRIT.cs.free.db
+# rag-packs-cs-14 (2026-12-11): soubory z es-1 + všech 5 core (cs/en/de/pt/es) se srovnanými zvuky (199 zvuků, gate rag.sound_master) + 14 free desítek cs v nové verzi (zvuky akcí) a manifest.v4.json.
+76fb812d83f675dfeae9a04b9fa63b4ae340f6f69a139611e4382506eabfd38f  core.cs.db
+c83018c6b8793ae22de493baae38b309ec76201b1e63a3e6931192a2cf4db0c3  core.en.db
+4b10b520a121e16b24786a7b822ce2776cd2aa135f413f6f3b266949b0734a33  core.de.db
+797cf262417d74a2efc8e8cf36f28e81a292ee89d75e99f83c16ba7b5c057b0c  core.pt.db
+d0c6d5e0e67e0e76f1233f42cfa734e23953053eeead025b69d15b84c23485be  core.es.db
+496b0be54de3610913a715cf65d4ad4ca78acb8b2b869cac3e6fcd5e24c5dc74  region.AFRI.cs.free.db
+7ae5f9203d2ef465d849253ea9a5284984429726cb36707dce0a8f4c55267085  region.BRIT.cs.free.db
 82d03a701c6e513fd5af280e79ed35f054f154962631158269d3815e6b61b83e  region.CZSK.cs.free.db
-ecf1437935e1b497395d6846d14a1832dacae92059b69144b3fb54d9522a0dbf  region.DACH.cs.free.db
-f9ddc5b7fea6430f1681f4e1f547c4e520b12aac52d748152c23d6b393366649  region.EASI.cs.free.db
-46bac21b9208d5c58e1849686e2d3c6b85932b0a5bcad6394b9c57b68e80f445  region.EAST.cs.free.db
-24410773afc91374a149e5b1bcf3a2670abded762927c350da0ea5a54bc22939  region.FRBX.cs.free.db
-a5565e4538a17213d6be6180ab2d8e2aa3b8232ddfb6ab69181de122cdf72520  region.IBER.cs.free.db
-e6d5e4e1e730cdc906d9b0f37a9f327a97d3594e550c10d88a01859a2aabdfaf  region.INDI.cs.free.db
-39d08619e261b8c269c6660cb4f6bb5137b45cade456bc93dbde9bb4d8ec4a76  region.MEAS.cs.free.db
-f16db5c6163cbf115fa1088f305fcab3fe050580cfd69dd428814c8084d4391f  region.MEDI.cs.free.db
-51158b59f55207fd32c36260584e1b843b0f8dc7c3d599b39dc87514620952ea  region.NAMC.cs.free.db
-cf483a3bb240229c0eada14400b2b37ad36a8f689c6ab4ba7da410c2634ca0b5  region.NORD.cs.free.db
-3977feb4f883a51f5c52d41fd5d7ef4bf7d88905d6beb8a1ca317aa9a2240e11  region.SAME.cs.free.db
-b84ea3baefc059870a76c85c228955985f77c9304cf491b1540f3c6fee0d7075  region.SEAO.cs.free.db
-2d9f4dea172e2dca662f09aa55fe7d911c13bac4119854fe090e5e63889fed81  manifest.v4.json
+675ba314e90e57ddaa79bfb34d8f4e42baaf2b79f81bf6f8a4911b6ab1b047f8  region.DACH.cs.free.db
+22b5752ddfc1743f0f4b3d3f153f028caf9fa2957061d9da5a0932a9d1c8a9b0  region.EASI.cs.free.db
+69835af8a62b9013e9013e9b3bb421833121aceddeb2fe74ab1c1c5687c719b2  region.EAST.cs.free.db
+bfda5fa6ee354c0452b3f7bb2120e5c0a9e156007748887c2b4f6f9709d1333f  region.FRBX.cs.free.db
+0528f97780b430faa21d3e6c45396a8455e82f50f5d8e303140036c389045ec1  region.IBER.cs.free.db
+b65f36af97b0e345dcecc2c592850bc68e7c4ce2c6486502ad50821e114c9b7d  region.INDI.cs.free.db
+2fa2058764a65ff8bf8ba4d23bf9b72beb95a0c06ae4d7a83f29065b26f728c5  region.MEAS.cs.free.db
+d8cbdc620943a0f604f36db1bcba1461d4c24b884809bb6714d44fd116d35d16  region.MEDI.cs.free.db
+c74f59caedbbfb3c7fed294e22880b0e90b8f9576f63569c238295014643c01c  region.NAMC.cs.free.db
+4d38251faf06f79e339f944d176eec85c2b3882c445225944a439a209e80557d  region.NORD.cs.free.db
+06a2a450abb9a3f917ac7e0f9c912741e96047c7a8690d53c2485a23b3456987  region.SAME.cs.free.db
+7b7afabe155e6a2f65c0a774b08e973ed30abf1f6d76e9dcfa8bb215ca4290f0  region.SEAO.cs.free.db
+986553121bd5ea1fad452d72631add88f23ad83f7191c178f02f274c0f92a188  manifest.v4.json
 48f6718fffa78419a2206bdd72ad73b623ec994625eca1c0d5d48d2230e72077  manifest.v4.en.json
 567a460b8a965707e1e9da2814cfa578c6fa4ea679346429fccab104da5866d1  manifest.v4.de.json
 b06e80601af13fe0bb89d61532fcfe575a58e2e9dddfed9a516853a94133132b  manifest.v4.pt.json
