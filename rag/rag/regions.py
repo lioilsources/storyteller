@@ -20,21 +20,21 @@ from .continents import CONTINENT_OF
 
 # Pořadí je pořadí v appce i v reportech: doma, Evropa, Asie, Afrika, Amerika.
 NAMES: dict[str, dict[str, str]] = {
-    "CZSK": {"cs": "Česko a Slovensko", "en": "Czechia and Slovakia", "de": "Tschechien und Slowakei"},
-    "DACH": {"cs": "Německy mluvící země", "en": "German-speaking lands", "de": "Deutschsprachige Länder"},
-    "BRIT": {"cs": "Britské ostrovy", "en": "British Isles", "de": "Britische Inseln"},
-    "FRBX": {"cs": "Francie a Benelux", "en": "France and Benelux", "de": "Frankreich und Benelux"},
-    "IBER": {"cs": "Iberie", "en": "Iberia", "de": "Iberien"},
-    "MEDI": {"cs": "Itálie, Řecko a Balkán", "en": "Italy, Greece and the Balkans", "de": "Italien, Griechenland und Balkan"},
-    "NORD": {"cs": "Sever", "en": "The North", "de": "Der Norden"},
-    "EAST": {"cs": "Východní Evropa a Kavkaz", "en": "Eastern Europe and the Caucasus", "de": "Osteuropa und Kaukasus"},
-    "INDI": {"cs": "Indie a jižní Asie", "en": "India and South Asia", "de": "Indien und Südasien"},
-    "EASI": {"cs": "Východní Asie", "en": "East Asia", "de": "Ostasien"},
-    "SEAO": {"cs": "Jihovýchodní Asie a Oceánie", "en": "Southeast Asia and Oceania", "de": "Südostasien und Ozeanien"},
-    "MEAS": {"cs": "Blízký východ a Střední Asie", "en": "Middle East and Central Asia", "de": "Naher Osten und Zentralasien"},
-    "AFRI": {"cs": "Afrika", "en": "Africa", "de": "Afrika"},
-    "NAMC": {"cs": "Severní Amerika a Karibik", "en": "North America and the Caribbean", "de": "Nordamerika und Karibik"},
-    "SAME": {"cs": "Jižní Amerika", "en": "South America", "de": "Südamerika"},
+    "CZSK": {"cs": "Česko a Slovensko", "en": "Czechia and Slovakia", "de": "Tschechien und Slowakei", "pt": "Tchéquia e Eslováquia", "es": "Chequia y Eslovaquia", "fr": "Tchéquie et Slovaquie"},
+    "DACH": {"cs": "Německy mluvící země", "en": "German-speaking lands", "de": "Deutschsprachige Länder", "pt": "Países de língua alemã", "es": "Países de habla alemana", "fr": "Pays germanophones"},
+    "BRIT": {"cs": "Britské ostrovy", "en": "British Isles", "de": "Britische Inseln", "pt": "Ilhas Britânicas", "es": "Islas Británicas", "fr": "Îles Britanniques"},
+    "FRBX": {"cs": "Francie a Benelux", "en": "France and Benelux", "de": "Frankreich und Benelux", "pt": "França e Benelux", "es": "Francia y Benelux", "fr": "France et Benelux"},
+    "IBER": {"cs": "Iberie", "en": "Iberia", "de": "Iberien", "pt": "Península Ibérica", "es": "Iberia", "fr": "Péninsule Ibérique"},
+    "MEDI": {"cs": "Itálie, Řecko a Balkán", "en": "Italy, Greece and the Balkans", "de": "Italien, Griechenland und Balkan", "pt": "Itália, Grécia e Bálcãs", "es": "Italia, Grecia y los Balcanes", "fr": "Italie, Grèce et Balkans"},
+    "NORD": {"cs": "Sever", "en": "The North", "de": "Der Norden", "pt": "O Norte", "es": "El Norte", "fr": "Le Nord"},
+    "EAST": {"cs": "Východní Evropa a Kavkaz", "en": "Eastern Europe and the Caucasus", "de": "Osteuropa und Kaukasus", "pt": "Leste Europeu e Cáucaso", "es": "Europa del Este y el Cáucaso", "fr": "Europe de l’Est et Caucase"},
+    "INDI": {"cs": "Indie a jižní Asie", "en": "India and South Asia", "de": "Indien und Südasien", "pt": "Índia e Sul da Ásia", "es": "India y el sur de Asia", "fr": "Inde et Asie du Sud"},
+    "EASI": {"cs": "Východní Asie", "en": "East Asia", "de": "Ostasien", "pt": "Leste da Ásia", "es": "Asia Oriental", "fr": "Asie de l’Est"},
+    "SEAO": {"cs": "Jihovýchodní Asie a Oceánie", "en": "Southeast Asia and Oceania", "de": "Südostasien und Ozeanien", "pt": "Sudeste Asiático e Oceania", "es": "Sudeste Asiático y Oceanía", "fr": "Asie du Sud-Est et Océanie"},
+    "MEAS": {"cs": "Blízký východ a Střední Asie", "en": "Middle East and Central Asia", "de": "Naher Osten und Zentralasien", "pt": "Oriente Médio e Ásia Central", "es": "Oriente Medio y Asia Central", "fr": "Moyen-Orient et Asie centrale"},
+    "AFRI": {"cs": "Afrika", "en": "Africa", "de": "Afrika", "pt": "África", "es": "África", "fr": "Afrique"},
+    "NAMC": {"cs": "Severní Amerika a Karibik", "en": "North America and the Caribbean", "de": "Nordamerika und Karibik", "pt": "América do Norte e Caribe", "es": "Norteamérica y el Caribe", "fr": "Amérique du Nord et Caraïbes"},
+    "SAME": {"cs": "Jižní Amerika", "en": "South America", "de": "Südamerika", "pt": "América do Sul", "es": "Sudamérica", "fr": "Amérique du Sud"},
 }
 
 # Evropa a Asie ručně; mikrostáty a závislá území k sousedovi, jehož

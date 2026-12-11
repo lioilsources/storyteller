@@ -16,7 +16,7 @@ from .filters import check_for_age, word_count
 from .io import DATA_DIR, append_jsonl, done_keys, log
 from .llm import LLM
 from .schemas import Transition, TransitionsOut
-from .verbalize import LANG_NAMES
+from .verbalize import LANG_NAMES, with_style
 
 # The outline is character → task → problem → ending (PLAN §1.1); we also
 # want problem → task (a setback that sends the hero back out) and
@@ -43,7 +43,7 @@ def run(out_path: Path, lang: str, llm: LLM) -> tuple[int, int, int]:
     if not todo:
         return 0, 0, 0
 
-    system = SYSTEM.format(lang_name=LANG_NAMES.get(lang, lang), tags=", ".join(TAGS))
+    system = with_style(SYSTEM.format(lang_name=LANG_NAMES.get(lang, lang), tags=", ".join(TAGS)), lang)
     prompts = [(system, f"From beat: {a}\nTo beat: {b}") for a, b in todo]
     results = llm.batch(prompts, TransitionsOut)
 

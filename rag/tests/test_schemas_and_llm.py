@@ -132,3 +132,33 @@ def test_llm_batch_isolates_failures():
     res = _llm(handler).batch([("s", "ok"), ("s", "bad"), ("s", "ok")], Out)
     assert isinstance(res[0], Out) and isinstance(res[2], Out)
     assert isinstance(res[1], Exception)
+
+
+def test_llm_waits_out_an_outage_without_spending_attempts():
+    state = {"down": 5, "posts": 0}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/models"):
+            state["down"] -= 1
+            if state["down"] > 0:
+                raise httpx.ConnectError("refused")
+            return httpx.Response(200, json={"data": []})
+        state["posts"] += 1
+        if state["down"] > 0:
+            raise httpx.ConnectError("refused")
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"x": 5}'}}]})
+
+    llm = LLM(base_url="http://test/v1", model="m", transport=httpx.MockTransport(handler), max_attempts=1, outage_poll=0)
+    assert llm.chat("s", "u", Out).x == 5
+    assert state["posts"] == 2
+
+
+def test_llm_gives_up_when_server_is_up_but_request_fails():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": []})
+        raise httpx.ReadTimeout("slow")
+
+    llm = LLM(base_url="http://test/v1", model="m", transport=httpx.MockTransport(handler), max_attempts=2, outage_poll=0, retry_backoff=0)
+    with pytest.raises(LLMError):
+        llm.chat("s", "u", Out)

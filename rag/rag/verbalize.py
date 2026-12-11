@@ -25,11 +25,24 @@ from .sources import Job, OriginalResolver, motif_ids, needs_work, sources_by_ke
 
 LANG_NAMES = {
     "cs": "Czech", "sk": "Slovak", "en": "English", "de": "German", "pl": "Polish",
-    "es": "Spanish", "fr": "French", "it": "Italian", "pt": "Portuguese", "uk": "Ukrainian",
+    "es": "Spanish", "fr": "French", "it": "Italian", "pt": "Brazilian Portuguese", "uk": "Ukrainian",
     "hu": "Hungarian", "ro": "Romanian", "nl": "Dutch", "sv": "Swedish", "da": "Danish",
     "fi": "Finnish", "no": "Norwegian", "ja": "Japanese", "ko": "Korean", "zh": "Chinese",
     "ar": "Arabic", "hi": "Hindi", "tr": "Turkish",
 }
+
+# Language variant and register, appended to every stage's system prompt.
+LANG_STYLE = {
+    "pt": 'Write Brazilian Portuguese (pt-BR) for children aged 3–6: address the child as "você", never "tu"; Brazilian vocabulary and spelling.',
+    "es": 'Write neutral Latin American Spanish for children aged 3–6 that also reads naturally in Spain: address the child as "tú", never "vos"; never use "vosotros" forms (use "ustedes"); avoid regionalisms.',
+    "fr": 'Write standard French for children aged 3–6; address the child as "tu".',
+}
+
+
+def with_style(system: str, lang: str) -> str:
+    """[system] plus the language-variant line for [lang], if it has one."""
+    return f"{system}\n{LANG_STYLE[lang]}" if lang in LANG_STYLE else system
+
 
 SYSTEM = """You write short, warm phrasings of fairy-tale motifs for parents telling bedtime stories in {lang_name}.
 
@@ -71,7 +84,7 @@ def plan(tales_path: Path, out_path: Path, lang: str, limit: int, resolver: Orig
         bands = bands_for(m.age_min)
         system = SYSTEM.format(lang_name=lang_name, n=4 * len(bands), bands=", ".join(f'"{b}"' for b in bands))
         base = f"Motif type: {m.type}\nMotif (English): {m.text_en}\nTags: {', '.join(m.tags)}"
-        jobs.append(Job(key=m.id, motif=m, system=resolver.system(system, m, lang_name), user=base + resolver.block(m), base_user=base, source=src))
+        jobs.append(Job(key=m.id, motif=m, system=resolver.system(with_style(system, lang), m, lang_name), user=base + resolver.block(m), base_user=base, source=src))
         if limit and len(jobs) >= limit:
             break
     return jobs

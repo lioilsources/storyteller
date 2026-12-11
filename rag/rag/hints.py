@@ -27,7 +27,7 @@ from .io import CHUNK, DATA_DIR, append_jsonl, log, read_jsonl, stable_id
 from .llm import LLM
 from .schemas import PHASES, Hint, HintsOut, TaleRecord
 from .sources import Job, OriginalResolver, motif_ids, needs_work, sources_by_key
-from .verbalize import LANG_NAMES
+from .verbalize import LANG_NAMES, with_style
 
 SYSTEM = """You help a parent who is telling a bedtime story out loud and has just paused, unsure how to go on. You write HINTS in {lang_name}.
 
@@ -100,7 +100,7 @@ def plan(tales_path: Path, out_path: Path, lang: str, limit: int, resolver: Orig
                 base = f"Motif type: {m.type}\nMotif: {m.text_en}\nTags: {', '.join(m.tags)}\nEnvironments: {', '.join(m.environments) or 'unspecified'}\nPhase: {phase}\nWrite `text` in: {lang_name}"
                 if thin and kept.get((m.id, phase)):
                     base += "\nAlready written (write 8 new ones, each different from these and from each other):\n" + "\n".join(f"- {t}" for t in kept[(m.id, phase)])
-                jobs.append(Job(key=k, motif=m, system=resolver.system(SYSTEM.format(lang_name=lang_name), m, lang_name), user=base + resolver.block(m, phase), base_user=base, source=src, extra=(None, phase, endings)))
+                jobs.append(Job(key=k, motif=m, system=resolver.system(with_style(SYSTEM.format(lang_name=lang_name), lang), m, lang_name), user=base + resolver.block(m, phase), base_user=base, source=src, extra=(None, phase, endings)))
                 if limit and len(jobs) >= limit:
                     return jobs
     if generic and not regen:
@@ -110,7 +110,7 @@ def plan(tales_path: Path, out_path: Path, lang: str, limit: int, resolver: Orig
                 if k in have:
                     continue
                 user = f"Environment: {env}\nPhase: {phase}\nWrite `text` in: {lang_name}"
-                jobs.append(Job(key=k, motif=None, system=GENERIC_SYSTEM.format(lang_name=lang_name), user=user, base_user=user, source="text_en", extra=(env, phase, [])))
+                jobs.append(Job(key=k, motif=None, system=with_style(GENERIC_SYSTEM.format(lang_name=lang_name), lang), user=user, base_user=user, source="text_en", extra=(env, phase, [])))
                 if limit and len(jobs) >= limit:
                     return jobs
     return jobs
