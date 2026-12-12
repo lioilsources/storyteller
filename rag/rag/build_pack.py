@@ -26,7 +26,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import sound_master
+from . import action_labels, sound_master
 from .embed import DIM, quantize_int8
 from .io import DATA_DIR, log, read_jsonl
 from .schemas import Hint, ScenePrompt, TaleRecord, Transition, Verbalization
@@ -304,7 +304,7 @@ vzít zvuky postav a podněty děje (motif_sound_rows). Returns row counts."""
         counts["compat"] = len(crows)
 
         if motif_sounds_dir:
-            mrows = [r for r in motif_sound_rows(motif_sounds_dir) if r[0] in motif_ids]
+            mrows = [r for r in motif_sound_rows(motif_sounds_dir, lang) if r[0] in motif_ids]
             conn.executemany("INSERT INTO motif_sounds VALUES (?,?,?,?)", mrows)
             counts["motif_sounds"] = len(mrows)
 
@@ -480,13 +480,18 @@ def generic_sounds(motif_id: str) -> list[str]:
     return random.Random(motif_id).sample(GENERIC_SOUNDS, GENERIC_PER_MOTIF)
 
 
-def motif_sound_rows(data_dir: Path = DATA_DIR) -> list[tuple[str, str, str, str | None]]:
+def motif_sound_rows(data_dir: Path = DATA_DIR, lang: str = "cs") -> list[tuple[str, str, str, str | None]]:
     """(motif, zvuk, role, popisek) z výstupu `rag.sounds match`
     (sound_actions.matched.jsonl, řádek {motif_id, actions: [{label_cs,
     sound, audible, …}]}): každá akce se zvukem z katalogu je tlačítko
     s vlastním popiskem; motiv, který krokem prošel a slyšitelnou akci
     nemá, dostane obecné zvuky (generic_sounds). Motiv, který krokem
-    neprošel, nemá nic. Stejný zvuk u motivu jen jednou (první akce)."""
+    neprošel, nemá nic. Stejný zvuk u motivu jen jednou (první akce).
+
+    Outside Czech the label comes from rag.action_labels; without a
+    translation it is None and the app shows the sound's catalog name —
+    Czech text must not get into another language's pack."""
+    translated = None if lang == "cs" else action_labels.load(data_dir, lang)
     rows: dict[tuple[str, str], tuple[str, str | None]] = {}
     p = data_dir / SOUND_ACTIONS
     if p.exists():
@@ -499,7 +504,7 @@ def motif_sound_rows(data_dir: Path = DATA_DIR) -> list[tuple[str, str, str, str
             seen.add(mid)
             acts = [a for a in r.get("actions") or [] if a.get("sound") and a.get("audible", 2) >= 1]
             for a in acts:
-                rows.setdefault((mid, a["sound"]), ("action", a["label_cs"]))
+                rows.setdefault((mid, a["sound"]), ("action", a["label_cs"] if translated is None else translated.get(a["label_cs"])))
             if not acts:
                 for sid in generic_sounds(mid):
                     rows[(mid, sid)] = ("cue", None)
