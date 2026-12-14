@@ -10,6 +10,8 @@ import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'cast/cast_composer_screen.dart';
+import 'l10n/l10n.dart';
+import 'l10n/lang.dart';
 import 'globe/globe_screen.dart';
 import 'motifs/motif.dart';
 import 'motifs/motif_picker_screen.dart';
@@ -52,7 +54,7 @@ Future<void> _startTelemetry() async {
       appVersion: kAppVersion,
       dictionary: appDictionary,
       store: FileTelemetryStore('$dir/telemetry'),
-      lang: () => 'cs', // the app is Czech only
+      lang: () => resolveLang(WidgetsBinding.instance.platformDispatcher.locales),
       tester: unlockAllForDev,
       hadDataBefore: () => hadData,
     ));
@@ -108,6 +110,7 @@ GoRoute _motifRoute({required String path, required MotifCategory category, requ
             category: category,
             countryIso: iso,
             packPool: pack,
+            lang: ref.watch(appLangProvider),
             onSelected: (m) {
               ref.read(storyDraftProvider.notifier).setMotif(category, m);
               ComposeTelemetry.reached(next.substring(1));
@@ -138,14 +141,17 @@ class _StorytellerAppState extends State<StorytellerApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Pohádkomat', // přepínač aplikací na Androidu
+    return Consumer(builder: (context, ref, _) => MaterialApp.router(
+      onGenerateTitle: (context) => context.l10n.appTitle, // přepínač aplikací na Androidu
+      locale: Locale(ref.watch(appLangProvider)),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
       // Dětská typografie CuteKidFonts (lib/theme/kid_text.dart): Material
       // téma v Baloo 2, KidTheme nad navigátorem, aby ho viděly i dialogy.
       theme: storyThemeData(),
       builder: (context, child) => KidTheme(data: storyKidTheme, child: child!),
       routerConfig: _router,
-    );
+    ));
   }
 }

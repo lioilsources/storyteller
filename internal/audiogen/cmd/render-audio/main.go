@@ -1,10 +1,12 @@
 // Command render-audio renders the Suflér soundboard from rag/audio/catalog.json
 // on Spark's audio service: one looping background track per environment and
-// mood (ACE-Step), one short sound per creature and per action (MOSS). Each
-// WAV is transcoded to AAC .m4a, because iOS can't play the service's OGG.
-// rag.build_pack packs them into core.<lang>.db.
+// mood (ACE-Step), one short sound per creature and per action (MOSS). The
+// raw WAV is kept as the master: rag.sound_master levels it (loudness, peaks,
+// harsh highs) and encodes the AAC .m4a that rag.build_pack packs into
+// core.<lang>.db. Levelling from the lossless master keeps peaks the models
+// overshoot from being clipped into the AAC.
 //
-//	go run ./internal/audiogen/cmd/render-audio -catalog rag/audio/catalog.json -out rag/data/sounds
+//	go run ./internal/audiogen/cmd/render-audio -catalog rag/audio/catalog.json -out rag/data/sounds-raw
 //
 // The audio models and swarm-director don't fit on Spark together: stop the
 // director first, `make up-audio`, render, then bring the director back.
@@ -19,7 +21,6 @@ import (
 	"flag"
 	"log"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"sync"
@@ -64,12 +65,15 @@ func seed(id string) int64 {
 }
 
 func main() {
-	url := flag.String("url", "http://192.168.88.66:8093", "audio service base URL (Spark LAN)")
+	url := flag.String("url", os.Getenv("SPARK_AUDIO_URL"), "audio service base URL (default $SPARK_AUDIO_URL)")
 	path := flag.String("catalog", "rag/audio/catalog.json", "")
-	out := flag.String("out", "rag/data/sounds", "one <id>.m4a per sound")
+	out := flag.String("out", "rag/data/sounds-raw", "one <id>.wav master per sound")
 	conc := flag.Int("concurrency", 2, "")
 	only := flag.String("only", "", "music | sfx — render just one half")
 	flag.Parse()
+	if *url == "" {
+		log.Fatal("set -url or SPARK_AUDIO_URL to the audio service (http://<spark-host>:8093)")
+	}
 
 	raw, err := os.ReadFile(*path)
 	if err != nil {
@@ -109,7 +113,7 @@ func main() {
 		go func() {
 			defer wg.Done()
 			for t := range jobs {
-				dst := filepath.Join(*out, t.id+".m4a")
+				dst := filepath.Join(*out, t.id+".wav")
 				if _, err := os.Stat(dst); err == nil {
 					skipped.Add(1)
 					continue
@@ -131,7 +135,7 @@ func main() {
 					time.Sleep(time.Duration(try+1) * 5 * time.Second)
 				}
 				if err == nil {
-					err = toM4A(wav, dst, t.music)
+					err = writeAtomic(dst, wav)
 				}
 				if err != nil {
 					log.Printf("  %s FAILED: %v", t.id, err)
@@ -156,25 +160,12 @@ func main() {
 	}
 }
 
-// toM4A transcodes to AAC in an .m4a: iOS plays neither OGG nor (reliably)
-// raw WAV from memory, and AAC keeps the pack small.
-func toM4A(wav []byte, dst string, music bool) error {
-	src := dst + ".wav"
-	if err := os.WriteFile(src, wav, 0o644); err != nil {
+// writeAtomic writes via a temp file so an interrupted run never leaves a
+// truncated master that the resume check would then skip.
+func writeAtomic(dst string, b []byte) error {
+	tmp := dst + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
 		return err
-	}
-	defer os.Remove(src)
-	args := []string{"-y", "-loglevel", "error", "-i", src, "-c:a", "aac"}
-	if music {
-		args = append(args, "-b:a", "128k", "-ac", "2")
-	} else {
-		args = append(args, "-b:a", "96k", "-ac", "1")
-	}
-	tmp := dst + ".tmp.m4a"
-	args = append(args, "-movflags", "+faststart", tmp)
-	if out, err := exec.Command("ffmpeg", args...).CombinedOutput(); err != nil {
-		os.Remove(tmp)
-		return &exec.ExitError{Stderr: out}
 	}
 	return os.Rename(tmp, dst)
 }

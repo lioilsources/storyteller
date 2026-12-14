@@ -28,7 +28,7 @@ from .io import CHUNK, DATA_DIR, append_jsonl, log, read_jsonl
 from .llm import LLM
 from .schemas import CardOut, Motif, TaleRecord, Verbalization
 from .sources import Job, OriginalResolver, motif_ids, needs_work, sources_by_key
-from .verbalize import LANG_NAMES, motifs_from_tales
+from .verbalize import LANG_NAMES, motifs_from_tales, with_style
 
 SYSTEM = """You write picture-card text for a children's storytelling app in {lang_name}.
 
@@ -106,7 +106,7 @@ def plan(tales_path: Path, out_path: Path, lang: str, picks: list[tuple[Motif, s
         if not needs_work(m.id, have, src, regen):
             continue
         base = f"Motif type: {m.type}\nMotif (English): {m.text_en}\nTags: {', '.join(m.tags)}"
-        jobs.append(Job(key=m.id, motif=m, system=resolver.system(SYSTEM.format(lang_name=lang_name, origin=o), m, lang_name), user=base + resolver.block(m), base_user=base, source=src))
+        jobs.append(Job(key=m.id, motif=m, system=resolver.system(with_style(SYSTEM.format(lang_name=lang_name, origin=o), lang), m, lang_name), user=base + resolver.block(m), base_user=base, source=src))
     return jobs
 
 

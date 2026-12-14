@@ -111,23 +111,47 @@ def test_card_images_are_embedded_downscaled(tmp_path: Path):
     assert Image.open(io.BytesIO(blob)).size == (512, 512)
 
 
+def _pass_gate(snd: Path, *ids: str) -> None:
+    """levels.json as rag.sound_master writes it, with these sounds passing."""
+    rows = [{"id": i, "sha256": hashlib.sha256((snd / f"{i}.m4a").read_bytes()).hexdigest(), "problems": []} for i in ids]
+    (snd / "levels.json").write_text(json.dumps(rows), encoding="utf-8")
+
+
+def test_sound_rows_refuse_sounds_that_did_not_pass_the_gate(tmp_path: Path):
+    from rag.build_pack import sound_rows
+    cat = tmp_path / "catalog.json"
+    cat.write_text(json.dumps({"music": {"moods": {}, "environments": {}},
+                               "sfx": {"creatures": {"fox": {"cs": "Liška", "prompt": "p"}}, "actions": {}}}), encoding="utf-8")
+    snd = tmp_path / "sounds"
+    snd.mkdir()
+    (snd / "creature-fox.m4a").write_bytes(b"loud")
+    with pytest.raises(SystemExit, match="sound_master"):
+        sound_rows(cat, snd)  # no levels.json at all
+    _pass_gate(snd, "creature-fox")
+    assert len(sound_rows(cat, snd)) == 1
+    (snd / "creature-fox.m4a").write_bytes(b"re-rendered, not levelled")
+    with pytest.raises(SystemExit, match="creature-fox"):
+        sound_rows(cat, snd)
+
+
 def test_sounds_go_into_the_core_pack(tmp_path: Path):
     _fixtures(tmp_path)
     cat = tmp_path / "catalog.json"
     cat.write_text(json.dumps({
         "music": {"moods": {"calm": "", "tense": ""}, "environments": {"forest": {"cs": "Les", "prompt": "p"}}},
-        "sfx": {"creatures": {"fox": {"cs": "Liška", "prompt": "p", "match": ["fox"]}}, "actions": {"magic": {"cs": "Kouzlo", "prompt": "p", "match": ["magic"]}}},
+        "sfx": {"creatures": {"fox": {"cs": "Liška", "en": "Fox", "pt": "Raposa", "prompt": "p", "match": ["fox"]}}, "actions": {"magic": {"cs": "Kouzlo", "prompt": "p", "match": ["magic"]}}},
     }), encoding="utf-8")
     snd = tmp_path / "sounds"
     snd.mkdir()
     for sid in ("music-forest-calm", "creature-fox"):  # tense and magic not rendered yet
         (snd / f"{sid}.m4a").write_bytes(b"m4a")
+    _pass_gate(snd, "music-forest-calm", "creature-fox")
     core = build(tmp_path / "core.cs.db", "cs", country=None, tales_path=tmp_path / "tales.jsonl", verbalizations_path=None, hints_path=None,
                  transitions_path=None, scene_prompts_path=None, embed=None, sounds_dir=snd, audio_catalog=cat)
     assert core["sounds"] == 2
     conn = open_pack(tmp_path / "core.cs.db", with_vec=False)
-    assert conn.execute("SELECT kind, key, mood, label_cs, match FROM sounds ORDER BY id").fetchall() == [
-        ("creature", "fox", None, "Liška", '["fox"]'), ("music", "forest", "calm", "Les", '["forest"]')]
+    assert conn.execute("SELECT kind, key, mood, label_cs, label_en, label_pt, label_fr, match FROM sounds ORDER BY id").fetchall() == [
+        ("creature", "fox", None, "Liška", "Fox", "Raposa", None, '["fox"]'), ("music", "forest", "calm", "Les", None, None, None, '["forest"]')]
 
 
 
@@ -166,3 +190,14 @@ def test_motif_sounds_are_actions_with_labels_or_generic_fallback(tmp_path: Path
     assert len(b) == GENERIC_PER_MOTIF and all(r[2] == "cue" and r[3] is None and r[1] in GENERIC_SOUNDS for r in b)
     assert sorted(r[1] for r in b) == sorted(generic_sounds("b")) == sorted(generic_sounds("b"))
     assert motif_sound_rows(tmp_path / "nowhere") == []
+
+
+def test_action_labels_are_never_czech_in_another_language(tmp_path: Path):
+    from rag.build_pack import motif_sound_rows
+
+    row = {"motif_id": "a", "actions": [{"label_cs": "Honza bouchl do stolu", "sound": "action-thud"}, {"label_cs": "Kůň zaržál", "sound": "creature-horse"}]}
+    (tmp_path / "sound_actions.matched.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    (tmp_path / "action_labels.en.jsonl").write_text(json.dumps({"label_cs": "Kůň zaržál", "lang": "en", "label": "The horse neighed"}) + "\n", encoding="utf-8")
+    assert [r[3] for r in motif_sound_rows(tmp_path, "cs")] == ["Honza bouchl do stolu", "Kůň zaržál"]
+    assert [r[3] for r in motif_sound_rows(tmp_path, "en")] == [None, "The horse neighed"]
+    assert [r[3] for r in motif_sound_rows(tmp_path, "de")] == [None, None]

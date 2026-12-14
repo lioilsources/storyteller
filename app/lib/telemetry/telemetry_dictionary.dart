@@ -1,8 +1,10 @@
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
+import '../l10n/lang.dart';
+
 /// The app version this build reports; `test/telemetry_test.dart` keeps it
 /// equal to `version:` in `pubspec.yaml` (no package_info, plan §3).
-const kAppVersion = '1.8.1';
+const kAppVersion = '1.9.0';
 
 /// The app id in StoreMetrics `apps.yaml`.
 const kTelemetryApp = 'pohadkomat';
@@ -43,7 +45,7 @@ const _beat = EnumProp({'cast', 'task', 'problem', 'ending'});
 /// the parent types or says, or the child.
 final appDictionary = TelemetryDictionary(
   appVersion: kAppVersion,
-  languages: {'cs'},
+  languages: supportedLangs.toSet(),
   screens: kScreenRoutes.values.toSet(),
   features: {
     'globe_spin',

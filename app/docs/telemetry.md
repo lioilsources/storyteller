@@ -98,7 +98,7 @@ Sent with every event.
 |---|---|---|
 | `app_version` | enum | the app version (`kAppVersion`, checked against `pubspec.yaml`) |
 | `platform` | enum | `ios`, `android`, `macos`, `windows`, `linux`, `other` |
-| `lang` | enum | the app's language: `cs` (the app is Czech only) |
+| `lang` | enum | the app's UI language: `cs`, `en`, `de`, `pt`, `es`, `fr` (`lib/l10n/lang.dart`) |
 | `session_band` | band | session number: `1`, `2`, `3-5`, `6-10`, `11+` |
 | `days_band` | band | days since measuring began: `0`, `1`, `2-6`, `7-29`, `30+`, `pre` |
 | `first_session` | bool | the very first session of a new install |
