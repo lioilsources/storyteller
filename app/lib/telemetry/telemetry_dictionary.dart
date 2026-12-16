@@ -4,7 +4,7 @@ import '../l10n/lang.dart';
 
 /// The app version this build reports; `test/telemetry_test.dart` keeps it
 /// equal to `version:` in `pubspec.yaml` (no package_info, plan §3).
-const kAppVersion = '1.9.0';
+const kAppVersion = '1.9.1';
 
 /// The app id in StoreMetrics `apps.yaml`.
 const kTelemetryApp = 'pohadkomat';
