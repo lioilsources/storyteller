@@ -3,7 +3,7 @@
  "regions": {
   "AFRI": {
    "free": {
-    "hash": "0fe06adec9de8b3f2413b39dfc6e54fbff171b35ef46da01f5c2f0e2f7ea7cf5",
+    "hash": "6cdad5a662fbfbfd62868edeaa1790a0ecadeddeb6033fde7aa5f9e1907d0838",
     "tales": [
      "gutenberg:bourhill:75833:003-the-rabbit-prince",
      "gutenberg:cronise:48828:017-a-stone-that-wore-a-beard",
@@ -16,7 +16,7 @@
      "gutenberg:nassau:58900:015-a-plea-for-mercy",
      "gutenberg:lang:5615:035-the-little-hare"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -226,7 +226,7 @@
   },
   "BRIT": {
    "free": {
-    "hash": "8c935eef8ed37d64bee4ed512e57c368c509c8ebf00d1ac62c420eb7f33a650e",
+    "hash": "66e694ab76a2564848b78910d4f68e5d099130bbe293f256c31d765d542a0c57",
     "tales": [
      "gutenberg:lang:503:032-the-history-of-jack-the-giant-killer",
      "gutenberg:manx:51762:004-the-coming-of-saint-patrick",
@@ -239,7 +239,7 @@
      "gutenberg:lang:28096:000-the-shifty-lad",
      "gutenberg:lang:28096:028-the-escape-of-the-mouse"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -363,7 +363,7 @@
   },
   "CZSK": {
    "free": {
-    "hash": "7701459b3bad2a63408ec691be450dfaeec4e8d45284823eb4395a809e070dd1",
+    "hash": "a5ac9a04361a4b29a99555f6e2ab959881e7e80f4251e690d252486f51d1c21c",
     "tales": [
      "wikisource:nemcova:008-o-popelce",
      "wikisource:erben-slovanske:036-morovy-chumel",
@@ -376,11 +376,11 @@
      "wikisource:nemcova:007-o-nesytowi",
      "wikisource:nemcova:002-chytra-horakyne"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [
     {
-     "hash": "671f8112bb13fc64c0c02f5dfd9b54b095beda54c9eef0263b0e631179928a13",
+     "hash": "5d670c796610f05d0111395352a56214d60f7a8739d7580dc9f67513aafb18be",
      "tales": [
       "gutenberg:lang:6746:026-long-broad-and-quickeye",
       "wikisource:erben-slovanske:000-almuzna",
@@ -433,10 +433,10 @@
       "wikisource:nemcova:020-strejcek-prihoda",
       "wikisource:nemcova:023-cert-a-kaca"
      ],
-     "version": 1
+     "version": 2
     },
     {
-     "hash": "56151a5cbf2550b4b1574f7c7d472bf292cb82ce5d5af12c1b1ab1a6b2bb2214",
+     "hash": "38fe8a202cdfe246657b28889a34109c48170cf1536d01b00fa2e2d27771e31d",
      "tales": [
       "gutenberg:lang:7277:003-the-enchanted-watch",
       "wikisource:erben-slovanske:003-boj-archandela-s-dablem",
@@ -489,7 +489,7 @@
       "wikisource:nemcova:022-tri-zlate-pera",
       "wikisource:nemcova:024-certuw-swagr"
      ],
-     "version": 1
+     "version": 2
     }
    ],
    "queue": [
@@ -625,7 +625,7 @@
   },
   "DACH": {
    "free": {
-    "hash": "9269437026e8ac59a4fe3b6924194d0c5a803076973ce5d2b4bbae2de0285b43",
+    "hash": "f99db060271a326c187a819c1a221bd9c5aebbf13fe0e53ab68ad8bc5abeccb7",
     "tales": [
      "gutenberg:grimm:2591:051-the-water-of-life",
      "gutenberg:swiss-griffis:69739:017-the-palace-under-the-waves",
@@ -638,7 +638,7 @@
      "gutenberg:tirol-busk:44746:003-the-wilder-j-ger-and-the-baroness",
      "gutenberg:grimm:2591:002-jorinda-and-jorindel"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -805,7 +805,7 @@
   },
   "EASI": {
    "free": {
-    "hash": "b770efde063157a62a15b7f468ef08bc65465fa1b4128fffd7e8c75cd59492b0",
+    "hash": "b74003a00b9c38ddaeace7288076930cc5c2d301d87b425559006f33dd92fca0",
     "tales": [
      "gutenberg:korean-gale:51002:010-the-soldier-of-kang-wha",
      "gutenberg:chinese-macgowan:26070:006-the-wonderful-man",
@@ -818,7 +818,7 @@
      "gutenberg:chinese-macgowan:26070:007-the-god-of-the-city",
      "gutenberg:lang:2435:029-the-crab-and-the-monkey"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -946,7 +946,7 @@
   },
   "EAST": {
    "free": {
-    "hash": "f167121776d184014ccc2853a7857b87e792be7486ce0a446aa1e2fc0881f17a",
+    "hash": "d57f0df884da536c76118c7ac9ed19841d6fc3637503f961c77b7806bf0755d0",
     "tales": [
      "gutenberg:caucasian-gulbat:35577:006-the-lot-of-the-holy-virgin",
      "wikisource:erben-slovanske:001-baba-jaga",
@@ -959,7 +959,7 @@
      "gutenberg:cossack:29672:009-the-straw-ox",
      "wikisource:erben-slovanske:052-o-zakletem-zamku"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -1112,7 +1112,7 @@
   },
   "FRBX": {
    "free": {
-    "hash": "5174d89ff6b1978feefa3cbe84a16c63bb092d5d9be2ef23db8c2c4e2cd42995",
+    "hash": "a4316990ffef3e45b6b371da04b03a1e180d808a6a7de0eeec5ecdef5ce5d80c",
     "tales": [
      "gutenberg:lang:2435:005-the-language-of-beasts",
      "gutenberg:belgian-griffis:67256:009-lyderic-the-orphan",
@@ -1125,7 +1125,7 @@
      "gutenberg:dutch-griffis:7871:009-the-woman-with-three-hundred-and-sixty-six-children",
      "gutenberg:belgian-griffis:67256:005-the-fairy-of-the-poppies"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -1273,7 +1273,7 @@
   },
   "IBER": {
    "free": {
-    "hash": "fac20b369eba2caa00e6e4a0299eab45a3438a0da35d1f15f566100514d6e50b",
+    "hash": "c97fbc3198f2b87cbc13adc429b70845d52ea00f9797ffd71f789b6c25df45de",
     "tales": [
      "gutenberg:busk-patranas:45859:003-simple-johnny-and-the-spell-bound-princesses",
      "gutenberg:azores-eells:34431:003-longstaff-pinepuller-and-rockheaver",
@@ -1286,7 +1286,7 @@
      "gutenberg:busk-patranas:45859:008-another-fair-maid-of-zaragoza",
      "gutenberg:azores-eells:34431:006-fresh-figs"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -1400,7 +1400,7 @@
   },
   "INDI": {
    "free": {
-    "hash": "40c98bf9f6d9b645eb45e35ed6a78b7d6584a17019a1d3389c5d46e3de9031d2",
+    "hash": "84cc77f01bbd9a93ff2ef6acfe3d2387c1223a584eb74a43ce39b73bc4298803",
     "tales": [
      "gutenberg:sind-guzarat:76982:006-the-eighth-key",
      "gutenberg:lang:28096:013-moti",
@@ -1413,7 +1413,7 @@
      "gutenberg:ceylon-parker:56614:012-the-black-storks-girl",
      "gutenberg:indus-oral:59401:000-the-guru-and-his-greedy-disciple"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -1792,7 +1792,7 @@
   },
   "MEAS": {
    "free": {
-    "hash": "35cbd1c65455fccad10843b43f69917f67303109eb10b5372eb276ae599b4582",
+    "hash": "bf7b418d967626f429db32f180d3fa0de52da2d6c09f1eb96fe47dd77cc572bc",
     "tales": [
      "gutenberg:coffee-house:30577:004-how-the-junkman-travelled-to-find-treasure-in-his-own-yard",
      "gutenberg:lang-nights:128:010-and-of-five-ladies-of-bagdad",
@@ -1805,7 +1805,7 @@
      "gutenberg:araby-chandler:73256:008-story-of-the-candy-maker-s-apprentice",
      "archive:coxwell-central-asia:siberian-and-other-folk-tales:011-the-forty-stories"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -1915,7 +1915,7 @@
   },
   "MEDI": {
    "free": {
-    "hash": "116d828de61477d639599256de69010a3cb7e82c1555a92d5a8001d67d58f0e0",
+    "hash": "0b60b47b699fe9724aad97669cfe315fa4ff1ea3eed4173aa59d9b697a16aa5c",
     "tales": [
      "gutenberg:aesop:21:017-the-dog-and-the-shadow",
      "gutenberg:lang:641:009-stan-bolovan",
@@ -1928,7 +1928,7 @@
      "gutenberg:lang:641:031-mogarzea-and-his-son",
      "gutenberg:lang:5615:023-the-two-brothers"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -2428,7 +2428,7 @@
   },
   "NAMC": {
    "free": {
-    "hash": "88e32f64ca190e83163e3f9748092e85b99c8736eaaf8bf8b8c4053fea24fe7a",
+    "hash": "82f270a86c9d262b10c47899c5e1e4c65a81b6da93e22668c5175d19a2081e3d",
     "tales": [
      "gutenberg:eskimo-animal:61875:001-ivango-or-the-lost-sister",
      "gutenberg:canadian-macmillan:36241:001-rabbit-and-the-grain-buyers",
@@ -2441,7 +2441,7 @@
      "gutenberg:finger-silver-lands:68292:000-a-tale-of-three-tails",
      "gutenberg:rasmussen-eskimo:28932:004-the-woman-who-had-a-bear-as-a-foster-son"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -2755,7 +2755,7 @@
   },
   "NORD": {
    "free": {
-    "hash": "4059384c12a190ad40fb2c7b8961574692cca46a95a872833346bf28f9642e37",
+    "hash": "996cdfb0ffc29a0830169756b43a67dc1f1760223b1798c920cc6ba61943b27f",
     "tales": [
      "gutenberg:andersen:1597:004-the-fir-tree",
      "gutenberg:lang:540:006-the-master-thief",
@@ -2768,7 +2768,7 @@
      "gutenberg:lang:2435:030-the-horse-gullfaxi-and-the-sword-gunnfoder",
      "gutenberg:lang:2435:011-the-gifts-of-the-magician"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -2858,7 +2858,7 @@
   },
   "SAME": {
    "free": {
-    "hash": "ce6b533f2d39bf60a15c48f39f297693518a48b1d85771c0f5e9589f5e491a83",
+    "hash": "0547af3928942cd70258629243071fa81ca5a6aa38ff577e0ef9760015bf0e1f",
     "tales": [
      "gutenberg:lang:3282:029-tale-of-a-tortoise-and-of-a-mischievous-monkey",
      "gutenberg:skinner-possessions:24732:002-the-boat-of-phantom-children",
@@ -2871,7 +2871,7 @@
      "gutenberg:finger-silver-lands:68292:014-the-hungry-old-witch",
      "gutenberg:finger-silver-lands:68292:018-the-cat-and-the-dream-man"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
@@ -2931,7 +2931,7 @@
   },
   "SEAO": {
    "free": {
-    "hash": "1ca74fcd9ba5f77608a8bdaebdbb9e881370ecfdcd88329ad2d71c64ad5aaa41",
+    "hash": "02555c4933a7340f02d181dab58e8be0dda550e78925cf5fb46219a48f4a2282",
     "tales": [
      "gutenberg:laos:35564:013-the-faithful-wife",
      "gutenberg:parker-australian:3833:001-dinewan-the-emu-and-goomblegubbon-the-bustard",
@@ -2944,7 +2944,7 @@
      "archive:skeat-malay:fablesandfolktal00skeauoft:004-a-vegetarian-dispute",
      "gutenberg:shan-griggs:32375:003-story-of-the-princess-nang-kam-ung"
     ],
-    "version": 1
+    "version": 2
    },
    "parts": [],
    "queue": [
