@@ -1,4 +1,4 @@
-# release: rag-packs-cs-14
+# release: rag-packs-fr-1
 # rag.region_packs 2026-10-11 (balíčky v2): binárka = core (181 zvuků) + free desítky všech 15 regionů (150 pohádek, 98 zemí; scény, nápovědy, zvuky postav a děje) + manifest.v4.json (první start bez internetu). Proti cs-12 vyměněno 18 ne-pohádek v 10 regionech (free verze 2). Placené díly ze storyteller-content.
 # rag-packs-en-1 (2026-11-28): soubory z cs-13 beze změny + core.en.db a manifest.v4.en.json (angličtina: přibalený jen core, 15 free regionů en se stahuje, bundled:false).
 # rag-packs-de-2 (2026-12-02): soubory z en-1 beze změny + core.de.db a manifest.v4.de.json (s name.de u regionů); free regiony de se stahují.
@@ -7,11 +7,13 @@
 # rag-packs-en-2 (2026-12-10): jako pt-1, jen manifest.v4.en.json a .de.json ukazují na v2 (placené CZSK s doplněnými nápovědami úrovně B, free desítky se zvuky akcí).
 # rag-packs-es-1 (2026-12-11): soubory z en-2 beze změny + core.es.db a manifest.v4.es.json (neutrální latinskoamerická španělština, name.es u regionů); free regiony es se stahují.
 # rag-packs-cs-14 (2026-12-11): soubory z es-1 + všech 5 core (cs/en/de/pt/es) se srovnanými zvuky (199 zvuků, gate rag.sound_master) + 14 free desítek cs v nové verzi (zvuky akcí) a manifest.v4.json.
+# rag-packs-fr-1 (2026-12-16): soubory z cs-14 + core.fr.db a manifest.v4.fr.json (francouzština, name.fr u regionů; free regiony fr se stahují) + manifesty en/de/pt/es na nové verze (popisky zvuků akcí přeložené, už ne česky).
 76fb812d83f675dfeae9a04b9fa63b4ae340f6f69a139611e4382506eabfd38f  core.cs.db
 c83018c6b8793ae22de493baae38b309ec76201b1e63a3e6931192a2cf4db0c3  core.en.db
 4b10b520a121e16b24786a7b822ce2776cd2aa135f413f6f3b266949b0734a33  core.de.db
 797cf262417d74a2efc8e8cf36f28e81a292ee89d75e99f83c16ba7b5c057b0c  core.pt.db
 d0c6d5e0e67e0e76f1233f42cfa734e23953053eeead025b69d15b84c23485be  core.es.db
+819516343cc0e33a0dc68180575194b52880976267e78d2dda78280d701d42eb  core.fr.db
 496b0be54de3610913a715cf65d4ad4ca78acb8b2b869cac3e6fcd5e24c5dc74  region.AFRI.cs.free.db
 7ae5f9203d2ef465d849253ea9a5284984429726cb36707dce0a8f4c55267085  region.BRIT.cs.free.db
 82d03a701c6e513fd5af280e79ed35f054f154962631158269d3815e6b61b83e  region.CZSK.cs.free.db
@@ -28,7 +30,8 @@ c74f59caedbbfb3c7fed294e22880b0e90b8f9576f63569c238295014643c01c  region.NAMC.cs
 06a2a450abb9a3f917ac7e0f9c912741e96047c7a8690d53c2485a23b3456987  region.SAME.cs.free.db
 7b7afabe155e6a2f65c0a774b08e973ed30abf1f6d76e9dcfa8bb215ca4290f0  region.SEAO.cs.free.db
 986553121bd5ea1fad452d72631add88f23ad83f7191c178f02f274c0f92a188  manifest.v4.json
-48f6718fffa78419a2206bdd72ad73b623ec994625eca1c0d5d48d2230e72077  manifest.v4.en.json
-567a460b8a965707e1e9da2814cfa578c6fa4ea679346429fccab104da5866d1  manifest.v4.de.json
-b06e80601af13fe0bb89d61532fcfe575a58e2e9dddfed9a516853a94133132b  manifest.v4.pt.json
-7f7873c7b84fbd7ffee6564fdf9bd3a8ed71e72c996404efcba8be8fcaa159f6  manifest.v4.es.json
+8bfb299e22b6e8a1ee8c347d47fd830ac469fae0552932c2d2547ec45ef90b65  manifest.v4.en.json
+263dfae28ef0d33f14cfc2dbba2ed8c95bf88f444e26814ce29e5ed903aca13d  manifest.v4.de.json
+3bcf61151c56b9c823fefbb14cbe52c55a352ff14d70b3caf75545fd4516e63a  manifest.v4.pt.json
+f5865ab3f0526987cca37a64cff9e8d4d1370d6e1f6fea39a8b068d5a3a4b657  manifest.v4.es.json
+55ea693b42253e68b96187810d7043283b5b3abd39cd4fd5de99b168837d9e18  manifest.v4.fr.json

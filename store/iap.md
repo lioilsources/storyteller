@@ -85,6 +85,21 @@ Review notes k verzi s nákupy:
 > Restore: globe → "Stažené pohádky" (storage icon, top right) → "Obnovit nákupy".
 > Free content never needs a purchase.
 
+### Lokalizace produktů (ručně v App Store Connect)
+
+`--apply` zakládá jen cs + en-US. Obsah dílu je ve všech jazycích appky
+(jeden produkt odemkne díl v každém jazyce), proto mají produkty i tyto
+lokalizace (In-App Purchases → produkt → App Store Localization → +):
+
+| Lokalizace | Název (díl N) | Popis (díl N) |
+|---|---|---|
+| German (de-DE) | Tschechien und Slowakei N | 50 weitere Märchen zum Erzählen, Teil N |
+| Portuguese (Brazil) | Tchéquia e Eslováquia N | Mais 50 contos para contar, parte N |
+| Spanish (Mexico) a Spanish (Spain) | Chequia y Eslovaquia N | 50 cuentos más para contar, parte N |
+| French (France) | Tchéquie et Slovaquie N | 50 contes de plus à raconter, partie N |
+
+Délky: název ≤ 25, popis ≤ 39 znaků (limit 30 / 45).
+
 ## Google Play
 
 Až bude appka v Play (dnes jen Firebase, plán §5 bod 6): Play Console →
