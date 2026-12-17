@@ -43,23 +43,19 @@ workflow rewrites `version:` before archiving, so the `+1` committed in
 `pubspec.yaml` never reaches TestFlight and duplicate-build rejections can't
 happen.
 
-### What is still blocked
+### Known gaps
 
-**Android / Firebase.** Both runs failed and will keep failing: the two Firebase
-secrets are missing and nothing has been created on the Firebase side.
-`setup-gh-secrets.sh` does **not** set these two — they are step 4 in
-Distribution's `SKILL.md` and have to be done by hand:
-
-```sh
-gh secret set FIREBASE_ANDROID_APP_ID --repo lioilsources/storyteller --body "1:xxx:android:xxx"
-gh secret set FIREBASE_SERVICE_ACCOUNT_KEY --repo lioilsources/storyteller < service-account.json
-```
-
-before which you need, in the Firebase console: an Android app with package name
-`com.ol1n.storyteller`, its `google-services.json` saved to
-`app/android/app/`, and a service account with the *Firebase App Distribution
-Admin* role. The golden template also hardcodes the tester group alias `Alfa`;
-it must exist under that exact alias or the upload is an HTTP 400.
+**Android / Firebase** works since v1.9.1 (2026-12-17): a `v*` tag builds a
+signed AAB and APK, attaches them to the GitHub Release and uploads the APK to
+Firebase App Distribution (tester group `Alfa`, which must exist under that
+exact alias or the upload is an HTTP 400). The Firebase Android app
+`com.ol1n.storyteller` is in the second Firebase project; the shared
+`firebase-adminsdk` service account has the App Distribution Admin role there,
+so no separate key exists. All secrets, including `FIREBASE_ANDROID_APP_ID`
+and `FIREBASE_SERVICE_ACCOUNT_KEY`, are set by Distribution's
+`distctl secrets sync storyteller --apply` (run by Olin). A manual
+`workflow_dispatch` run builds and uploads to Firebase but not to the GitHub
+Release.
 
 **Local iOS release builds.** Still unverified, and expected to fail: the
 Release config is Manual signing with a `CI_PROFILE_NAME` placeholder that only
@@ -131,19 +127,14 @@ cd /Volumes/YOTTA/Dev/storyteller/app && flutter build appbundle --release
 That local build is unsigned-for-upload until a keystore exists (step 2 creates
 it), so run it after step 2 or it will be debug-signed and Play will reject it.
 
-**Firebase** — add an Android app with package name `com.ol1n.storyteller`, then
-place two files where the secrets script looks for them:
-
-```
-Distribution/Android/Storyteller/google-services.json          ← app id lookup
-Distribution/Android/_GoogleConsole/Firebase/<project>-*.json  ← service account
-```
-
-and a copy of `google-services.json` into `app/android/app/`. The service
-account must be the Firebase one (`firebase-adminsdk-…`), **not** the Google
-Play publisher SA — the latter has no App Distribution permission and CI dies
-with HTTP 403. It needs the *Firebase App Distribution Admin* role
-(`roles/firebaseappdistro.admin`).
+**Firebase** — done (2026-12-17). The Android app `com.ol1n.storyteller` is in
+the second Firebase project (the first is at its app limit). The shared
+Firebase service account (`firebase-adminsdk-…`, **not** the Google Play
+publisher SA, which has no App Distribution permission and fails with HTTP 403)
+has the *Firebase App Distribution Admin* role in both projects, so there is
+one key, no second one. Secrets: `distctl secrets sync storyteller
+--firebase-app-id <ID> --apply` in the Distribution repo; the App ID is read in
+Firebase → Project settings. No `google-services.json` is needed in this repo.
 
 **Firebase tester group** — `release-android.yml` uploads to the group alias
 `Alfa` (hardcoded in the golden template). Create that group, by that exact

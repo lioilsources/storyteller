@@ -126,9 +126,8 @@ What's real and runnable today:
   from `github.run_number`, so `pubspec.yaml`'s `+1` never reaches
   App Store Connect and duplicate-build rejections can't happen. `ci.yml`
   (Flutter analyze+test, Go build+test) is green since 2026-09-26.
-  **`release-android.yml` does not work**: the two Firebase secrets are
-  missing and no Firebase Android app exists — `setup-gh-secrets.sh`
-  doesn't set those, they're a manual step. Workflows come from the
+  `release-android.yml` works since v1.9.1 (Firebase App Distribution,
+  group `Alfa`; secrets via Distribution's `distctl`). Workflows come from the
   `Distribution` repo's golden templates via `align-project.sh`; local
   deviations are listed in `RELEASING.md` so a future re-align doesn't
   silently revert them.
