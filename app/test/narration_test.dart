@@ -2,12 +2,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:storyteller/cast/cast_member.dart';
 import 'package:storyteller/globe/globe_screen.dart';
 import 'package:storyteller/l10n/l10n.dart';
 import 'package:storyteller/narrate/beat.dart';
 import 'package:storyteller/narrate/narration_screen.dart';
 import 'package:storyteller/story/osnova_screen.dart';
+import 'package:storyteller/telemetry/liveops.dart';
 
 import 'globe_entry.dart';
 import 'kid_finders.dart';
@@ -183,6 +185,35 @@ void main() {
       await tester.tap(find.text('Zavřít'));
       await tester.pumpAndSettle();
       expect(find.byKey(globeCanvasKey), findsOneWidget);
+    });
+
+    testWidgets('a tale told to the end is the review checkpoint', (tester) async {
+      final events = <String>[];
+      final moments = <String>[];
+      final realMoment = reviewMoment;
+      reviewMoment = moments.add;
+      addTearDown(() {
+        reviewMoment = realMoment;
+        Ol1nLiveOps.resetForTest();
+      });
+      await tester.runAsync(() => Ol1nLiveOps.init(
+            LiveOpsConfig(app: 'pohadkomat', appVersion: '0.0.0', store: MemoryLiveOpsStore(), meter: (e, _) => events.add(e)),
+            observeLifecycle: false,
+          ));
+
+      await _toNarration(tester);
+      for (var i = 0; i < StoryBeat.values.length - 1; i++) {
+        await tester.tap(find.byKey(narrationNextKey));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(narrationNextKey));
+      await tester.pumpAndSettle();
+      expect(events, ['core_action']);
+      expect(moments, isEmpty, reason: 'not while "Dobrou noc" is still up');
+
+      await tester.tap(find.text('Zavřít'));
+      await tester.pumpAndSettle();
+      expect(moments, [kStoryFinished]);
     });
   });
 }

@@ -50,7 +50,15 @@ void main() {
   });
 
   test('the code sends only dictionary events, and every one of them', () {
-    expect(telemetryTrackCallProblems(appDictionary), isEmpty);
+    // ol1n_liveops sends its own events through the meter, not lib/.
+    final problems = [
+      for (final p in telemetryTrackCallProblems(appDictionary))
+        if (p.startsWith('never sent: '))
+          ...[p.substring(12).split(', ').where((e) => !liveOpsEvents.containsKey(e)).join(', ')].where((r) => r.isNotEmpty).map((r) => 'never sent: $r')
+        else
+          p,
+    ];
+    expect(problems, isEmpty);
   });
 
   test('no key, no network', () async {

@@ -378,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
+  String get settingsRate => 'Rate the app';
+
+  @override
   String get artExact => 'illustration · for this motif';
 
   @override

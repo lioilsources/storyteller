@@ -622,6 +622,12 @@ abstract class AppLocalizations {
   /// **'Zavřít'**
   String get close;
 
+  /// No description provided for @settingsRate.
+  ///
+  /// In cs, this message translates to:
+  /// **'Ohodnotit appku'**
+  String get settingsRate;
+
   /// No description provided for @artExact.
   ///
   /// In cs, this message translates to:

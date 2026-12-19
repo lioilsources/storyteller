@@ -383,6 +383,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get close => 'Fermer';
 
   @override
+  String get settingsRate => 'Noter l’app';
+
+  @override
   String get artExact => 'illustration · pour ce motif';
 
   @override
