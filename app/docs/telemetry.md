@@ -117,6 +117,11 @@ whether they come back (2nd, 3rd, 6th, 11th session; day 1, 2, 7, 30).
 | `start` | enum | `cold`, `resume` |
 | `session_band_first` | bool | the first session of this install in its `session_band` |
 | `days_band_first` | bool | the first session of this install in its `days_band` |
+| `day_first` | bool | the first `app_open` of this install on its local calendar day (DAU) |
+| `week_first` | bool | the first `app_open` of this install in its week, from Monday (WAU) |
+| `month_first` | bool | the first `app_open` of this install in its calendar month (MAU) |
+| `install_week` | int | optional, only with `day_first`; the week measuring began (weekly cohort), missing for `pre` |
+| `day_index` | int | optional, only with `day_first`; days since measuring began, capped at 400 |
 | `campaign` | campaign | optional; QR campaign of a new install, `^[a-z0-9-]{1,24}$` (not sent by this app yet) |
 
 ### `screen_view`
@@ -311,6 +316,33 @@ need it.
 |---|---|---|
 | `result` | enum | `ok`, `none` (nothing to restore), `error` |
 | `parts` | int | parts restored |
+
+### `core_action`
+
+The app's main action (ol1n_liveops): a tale told to the end ("Konec").
+Feeds the review prompt rules. Answers: how often tales are finished.
+
+| Property | Type | Values |
+|---|---|---|
+| `action` | enum | `story_finished` |
+
+### `paywall_view`
+
+Part of the shared ol1n_liveops dictionary; not sent by this app yet.
+
+### `review_requested`
+
+ol1n_liveops asked the system for its native rating dialog after a finished
+tale, the "Dobrou noc" dialog closed and every rule of the package agreed.
+Whether the system actually showed it, and what was rated, is unknown.
+
+| Property | Type | Values |
+|---|---|---|
+| `moment` | enum | `story_finished` |
+
+### `store_review_link`
+
+"Ohodnotit appku" in Nastavení opened the store page.
 
 ## Reading the data
 

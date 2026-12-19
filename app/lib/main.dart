@@ -22,6 +22,7 @@ import 'story/osnova_screen.dart';
 import 'packs/store_gateway.dart' show unlockAllForDev;
 import 'story/story_draft.dart';
 import 'telemetry/compose_telemetry.dart';
+import 'telemetry/liveops.dart';
 import 'telemetry/telemetry_dictionary.dart';
 import 'theme/kid_text.dart';
 
@@ -58,6 +59,8 @@ Future<void> _startTelemetry() async {
       tester: unlockAllForDev,
       hadDataBefore: () => hadData,
     ));
+    // The review prompt keeps its own counters, measured or not.
+    unawaited(startLiveOps(dir));
   } catch (e) {
     debugPrint('telemetry: $e'); // measuring is optional
   }

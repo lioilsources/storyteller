@@ -392,6 +392,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get close => 'Zavřít';
 
   @override
+  String get settingsRate => 'Ohodnotit appku';
+
+  @override
   String get artExact => 'ilustrace · k tomuhle motivu';
 
   @override

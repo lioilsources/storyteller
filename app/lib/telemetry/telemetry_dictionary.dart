@@ -40,6 +40,13 @@ String telemetryRegion(String? code) {
 const _region = EnumProp({...kRegions, 'other'});
 const _beat = EnumProp({'cast', 'task', 'problem', 'ending'});
 
+/// The events ol1n_liveops sends through `meter: Telemetry.track` (the
+/// review prompt after a tale told to the end); the app never names them.
+final liveOpsEvents = TelemetryDictionary.liveOps(
+  coreActions: {'story_finished'},
+  moments: {'story_finished'},
+);
+
 /// The one event dictionary of Pohádkomat, mirrored in `docs/telemetry.md`.
 /// Only enums, counts and yes/no: nothing about the story, the cast, what
 /// the parent types or says, or the child.
@@ -100,5 +107,6 @@ final appDictionary = TelemetryDictionary(
       'result': const EnumProp({'ok', 'none', 'error'}),
       'parts': const IntProp(1000),
     },
+    ...liveOpsEvents,
   },
 );

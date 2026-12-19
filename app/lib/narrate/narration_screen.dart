@@ -16,6 +16,7 @@ import '../rag/rag_providers.dart';
 import '../rag/rag_store.dart';
 import '../rag/soundboard.dart';
 import '../story/story_draft.dart';
+import '../telemetry/liveops.dart';
 import '../theme/kid_text.dart';
 import 'beat.dart';
 
@@ -80,6 +81,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
 
   // The `narrate` flow (docs/telemetry.md): counts only, nothing of the tale.
   TelemetryFlow? _flow;
+  bool _told = false; // "Konec" reached: one success per tale, not per tap
   int _beatReached = 1;
   int _hintTaps = 0;
   int _soundTaps = 0;
@@ -460,6 +462,12 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
       _flow!.end('ok', _flowProps());
       Telemetry.activation();
     }
+    if (!_told) {
+      _told = true;
+      storyFinished();
+    }
+    // The review prompt (ol1n_liveops) only once "Dobrou noc" was seen and
+    // closed; the package decides whether the native dialog shows at all.
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -482,7 +490,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
           ),
         ],
       ),
-    );
+    ).then((_) => storyFinishedMoment());
   }
 }
 

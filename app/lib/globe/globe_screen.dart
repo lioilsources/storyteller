@@ -476,17 +476,17 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
                 );
               },
             ),
-          // Only a build that measures has something to switch off.
-          if (Telemetry.isConfigured)
-            IconButton(
-              key: globeSettingsKey,
-              tooltip: 'Nastavení',
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                builder: (_) => const SettingsSheet(),
-              ),
+          // Always: "Ohodnotit appku"; the statistics switch only in a
+          // build that measures (SettingsSheet).
+          IconButton(
+            key: globeSettingsKey,
+            tooltip: 'Nastavení',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              builder: (_) => const SettingsSheet(),
             ),
+          ),
         ],
       ),
       body: SafeArea(

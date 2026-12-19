@@ -382,6 +382,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get close => 'Cerrar';
 
   @override
+  String get settingsRate => 'Valorar la app';
+
+  @override
   String get artExact => 'ilustración · para este motivo';
 
   @override
