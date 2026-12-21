@@ -17,6 +17,7 @@ import 'motifs/motif.dart';
 import 'motifs/motif_picker_screen.dart';
 import 'narrate/narration_screen.dart';
 import 'packs/pack_providers.dart';
+import 'packs/pass_access.dart';
 import 'rag/rag_providers.dart';
 import 'story/osnova_screen.dart';
 import 'packs/store_gateway.dart' show unlockAllForDev;
@@ -29,6 +30,7 @@ import 'theme/kid_text.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _startTelemetry();
+  unawaited(PassAccess.init());
   final container = ProviderContainer();
   // On the store's purchase stream before the first frame: a purchase the
   // last session didn't finish (or an Ask to Buy approved since) arrives

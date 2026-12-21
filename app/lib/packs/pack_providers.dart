@@ -14,6 +14,7 @@ import 'pack_fetcher.dart';
 import 'pack_manifest.dart';
 import '../telemetry/telemetry_dictionary.dart';
 import 'pack_repository.dart';
+import 'pass_access.dart';
 import 'store_gateway.dart';
 
 /// `manifest.v4.json` of the build, fetched with the bundled packs
@@ -42,7 +43,7 @@ final contentLangProvider = FutureProvider<String>((ref) async {
 final storeGatewayProvider = Provider<StoreGateway>((ref) {
   if (unlockAllForDev) return const UnlockedStoreGateway();
   if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) return const NoStoreGateway();
-  final g = InAppStoreGateway(file: getApplicationSupportDirectory().then((d) => File('${d.path}/entitlements.json')));
+  final g = PassAccess.wrap(InAppStoreGateway(file: getApplicationSupportDirectory().then((d) => File('${d.path}/entitlements.json'))));
   ref.onDispose(g.dispose);
   return g;
 });
