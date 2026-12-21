@@ -26,6 +26,7 @@ comfy/
 | `flux-schnell` | shadow (tier 0) | **N/A — this model doesn't use ComfyUI, see below** | — |
 | `flux-dev` | shadow (tier 1) | `flux-dev/txt2img.json` | ✅ 2026-09-24, real render, LAN ComfyUI, ~45s |
 | `sdxl-lora` | shadow (tier 1s) | none yet | — |
+| `qwen-image` | shipped pack art (Apache 2.0) | `qwen-image/txt2img.json` | ✅ 2026-12-21, real render via `render-motifs -backend comfy`, 1024², 20 steps |
 
 Nothing here is fabricated: a workflow JSON only lands in this directory
 once it has actually been run against a real ComfyUI and produced a
