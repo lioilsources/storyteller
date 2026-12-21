@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import 'pack_manifest.dart';
 import 'pack_providers.dart';
+import 'pass_access.dart';
 
 const storageScenesOfferKey = Key('storage-scenes-offer');
 const storageRestoreKey = Key('storage-restore');
@@ -108,6 +109,7 @@ class StorageSheet extends ConsumerWidget {
                 child: Text(l.storageFreeUp),
               ),
             ),
+            if (selling) const Center(child: PassButton()),
             if (selling)
               Center(
                 child: TextButton(

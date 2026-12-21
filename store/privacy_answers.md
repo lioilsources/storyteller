@@ -75,6 +75,19 @@ Ostatní typy (včetně Precise location): nesbíráno.
 Families a cílová skupina nezahrnuje děti (aplikace je pro rodiče). Kdyby
 se to změnilo, měření se musí vypnout (plán §4.14).
 
+## Od prvního buildu s Ol1n Passem
+
+Build s `RC_IOS_KEY` / `RC_ANDROID_KEY` mluví s RevenueCat (zpracovatel, kontrola nákupů) pod náhodným ID Passu,
+uloženým v klíčence (iOS) nebo sdíleným s dalšími appkami Ol1n v zařízení. Přidat, zbytek nechat:
+
+- **App Store → App Privacy:** Identifiers → **User ID** a Purchases → **Purchase History**, obojí **linked to the
+  user**, bez trackingu, účel **App Functionality**.
+- **Google Play → Data safety:** Personal info → **User IDs** a Financial info → **Purchase history**, collected,
+  not shared (zpracovatel), povinné, účel **App functionality**. Žádost o smazání: **Yes**, e-mailem na
+  `business@olin.now`.
+
+APK pro Firebase klíč Passu nemá, nic z toho neposílá.
+
 ## Mimo repo, co se musí změnit spolu se zapnutím
 
 - App Store Connect → App Privacy (výše).
