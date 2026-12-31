@@ -69,3 +69,17 @@ rag/data/pixar-v1/
 rag/data/globe_sprites/
 rag/run/
 store/appstore_screenshots/localized/
+# devconv:start
+.env.*
+!.env.example
+*.p8
+*.p12
+.claude/settings.local.json
+CLAUDE.local.md
+build/
+lib/**/secrets.dart
+bin/
+*.out
+.venv/
+*.pyc
+# devconv:end
