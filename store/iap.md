@@ -47,7 +47,7 @@ Produkt se zakládá, až je díl **postavený a zmrazený** v
 ```sh
 cd rag
 .venv/bin/python -m rag.store_products                     # → store/iap_products.csv
-export ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=/Volumes/YOTTA/Dev/Distribution/Apple/_Keys/AuthKey_….p8
+export ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=../Distribution/Apple/_Keys/AuthKey_….p8
 .venv/bin/python -m rag.store_products --asc               # co v App Store Connect chybí (jen čte)
 .venv/bin/python -m rag.store_products --asc --apply      # 0,99 USD
 ```
@@ -84,6 +84,21 @@ Review notes k verzi s nákupy:
 > tap the cart button "+50 · <price>" next to "Vyprávět z Česka" (it reads "Koupit …" where a country has no free tales). The part then downloads from GitHub (lioilsources/storyteller-content).
 > Restore: globe → "Stažené pohádky" (storage icon, top right) → "Obnovit nákupy".
 > Free content never needs a purchase.
+
+### Lokalizace produktů (ručně v App Store Connect)
+
+`--apply` zakládá jen cs + en-US. Obsah dílu je ve všech jazycích appky
+(jeden produkt odemkne díl v každém jazyce), proto mají produkty i tyto
+lokalizace (In-App Purchases → produkt → App Store Localization → +):
+
+| Lokalizace | Název (díl N) | Popis (díl N) |
+|---|---|---|
+| German (de-DE) | Tschechien und Slowakei N | 50 weitere Märchen zum Erzählen, Teil N |
+| Portuguese (Brazil) | Tchéquia e Eslováquia N | Mais 50 contos para contar, parte N |
+| Spanish (Mexico) a Spanish (Spain) | Chequia y Eslovaquia N | 50 cuentos más para contar, parte N |
+| French (France) | Tchéquie et Slovaquie N | 50 contes de plus à raconter, partie N |
+
+Délky: název ≤ 25, popis ≤ 39 znaků (limit 30 / 45).
 
 ## Google Play
 

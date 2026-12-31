@@ -17,6 +17,7 @@ and the client must refuse it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import re
@@ -25,11 +26,14 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from . import action_labels, sound_master
 from .embed import DIM, quantize_int8
 from .io import DATA_DIR, log, read_jsonl
 from .schemas import Hint, ScenePrompt, TaleRecord, Transition, Verbalization
 from .sources import prefer_original
 
+# Sound label columns besides label_cs, filled from audio/catalog.json "<lang>" keys.
+SOUND_LABEL_LANGS = ("en", "de", "pt", "es", "fr")
 LATIN_LANGS = frozenset({"cs", "en", "de", "fr", "es", "it", "pl", "pt"})
 _CYRILLIC = re.compile(r"[\u0400-\u04ff]")
 # Anglická slova, která v češtině nejsou: model občas nechá půl věty nebo
@@ -120,7 +124,7 @@ CREATE TABLE motif_creatures (motif_id TEXT NOT NULL REFERENCES motifs(id), crea
 -- internal/audiogen/cmd/render-audio. kind = music | creature | action;
 -- key = environment (music) or catalog key; match = JSON array of motif
 -- tags / environments / creatures that make the app offer it. No speech.
-CREATE TABLE sounds (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, mood TEXT, label_cs TEXT NOT NULL, match TEXT NOT NULL DEFAULT '[]', m4a BLOB NOT NULL);
+CREATE TABLE sounds (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, mood TEXT, label_cs TEXT NOT NULL, label_en TEXT, label_de TEXT, label_pt TEXT, label_es TEXT, label_fr TEXT, match TEXT NOT NULL DEFAULT '[]', m4a BLOB NOT NULL);
 -- Scene illustrations (scene_prompts rendered with a generic hero), same format.
 CREATE TABLE scene_images (scene_id TEXT PRIMARY KEY REFERENCES scene_prompts(id), jpeg BLOB NOT NULL);
 -- Zdrojové pohádky, ze kterých pack má motivy (z rag/data/tales.jsonl):
@@ -300,7 +304,7 @@ vzít zvuky postav a podněty děje (motif_sound_rows). Returns row counts."""
         counts["compat"] = len(crows)
 
         if motif_sounds_dir:
-            mrows = [r for r in motif_sound_rows(motif_sounds_dir) if r[0] in motif_ids]
+            mrows = [r for r in motif_sound_rows(motif_sounds_dir, lang) if r[0] in motif_ids]
             conn.executemany("INSERT INTO motif_sounds VALUES (?,?,?,?)", mrows)
             counts["motif_sounds"] = len(mrows)
 
@@ -355,7 +359,7 @@ vzít zvuky postav a podněty děje (motif_sound_rows). Returns row counts."""
 
         if sounds_dir and audio_catalog and sounds_dir.is_dir() and audio_catalog.exists():
             srows = sound_rows(audio_catalog, sounds_dir)
-            conn.executemany("INSERT INTO sounds VALUES (?,?,?,?,?,?,?)", srows)
+            conn.executemany(f"INSERT INTO sounds (id, kind, key, mood, label_cs, {", ".join(f'label_{l}' for l in SOUND_LABEL_LANGS)}, match, m4a) VALUES ({", ".join("?" * (7 + len(SOUND_LABEL_LANGS)))})", srows)
             counts["sounds"] = len(srows)
 
     conn.execute(
@@ -476,13 +480,18 @@ def generic_sounds(motif_id: str) -> list[str]:
     return random.Random(motif_id).sample(GENERIC_SOUNDS, GENERIC_PER_MOTIF)
 
 
-def motif_sound_rows(data_dir: Path = DATA_DIR) -> list[tuple[str, str, str, str | None]]:
+def motif_sound_rows(data_dir: Path = DATA_DIR, lang: str = "cs") -> list[tuple[str, str, str, str | None]]:
     """(motif, zvuk, role, popisek) z výstupu `rag.sounds match`
     (sound_actions.matched.jsonl, řádek {motif_id, actions: [{label_cs,
     sound, audible, …}]}): každá akce se zvukem z katalogu je tlačítko
     s vlastním popiskem; motiv, který krokem prošel a slyšitelnou akci
     nemá, dostane obecné zvuky (generic_sounds). Motiv, který krokem
-    neprošel, nemá nic. Stejný zvuk u motivu jen jednou (první akce)."""
+    neprošel, nemá nic. Stejný zvuk u motivu jen jednou (první akce).
+
+    Outside Czech the label comes from rag.action_labels; without a
+    translation it is None and the app shows the sound's catalog name —
+    Czech text must not get into another language's pack."""
+    translated = None if lang == "cs" else action_labels.load(data_dir, lang)
     rows: dict[tuple[str, str], tuple[str, str | None]] = {}
     p = data_dir / SOUND_ACTIONS
     if p.exists():
@@ -495,7 +504,7 @@ def motif_sound_rows(data_dir: Path = DATA_DIR) -> list[tuple[str, str, str, str
             seen.add(mid)
             acts = [a for a in r.get("actions") or [] if a.get("sound") and a.get("audible", 2) >= 1]
             for a in acts:
-                rows.setdefault((mid, a["sound"]), ("action", a["label_cs"]))
+                rows.setdefault((mid, a["sound"]), ("action", a["label_cs"] if translated is None else translated.get(a["label_cs"])))
             if not acts:
                 for sid in generic_sounds(mid):
                     rows[(mid, sid)] = ("cue", None)
@@ -503,21 +512,34 @@ def motif_sound_rows(data_dir: Path = DATA_DIR) -> list[tuple[str, str, str, str
 
 
 def sound_rows(catalog: Path, sounds_dir: Path) -> list[tuple]:
-    """(id, kind, key, mood, label_cs, match, m4a) for every rendered sound in the catalog."""
+    """(id, kind, key, mood, label_cs, label_<l> for l in SOUND_LABEL_LANGS, match, m4a)
+    for every rendered sound in the catalog. label_<l> is None where the catalog
+    has no "<l>" (the app falls back label_<l> → label_en → label_cs)."""
     c = json.loads(catalog.read_text(encoding="utf-8"))
     rows: list[tuple] = []
+    ok = sound_master.passed(sounds_dir)
+    if not ok:
+        raise SystemExit(f"build_pack: {sounds_dir} has no {sound_master.LEVELS}: run `python -m rag.sound_master` first")
+    rejected: list[str] = []
 
-    def add(sid: str, kind: str, key: str, mood: str | None, label: str, match: list[str]) -> None:
+    def add(sid: str, kind: str, key: str, mood: str | None, e: dict, match: list[str]) -> None:
         f = sounds_dir / f"{sid}.m4a"
-        if f.exists():
-            rows.append((sid, kind, key, mood, label, json.dumps(match, ensure_ascii=False), f.read_bytes()))
+        if not f.exists():
+            return
+        data = f.read_bytes()
+        if ok.get(sid) != hashlib.sha256(data).hexdigest():
+            rejected.append(sid)  # never levelled, failed the gate, or changed since
+            return
+        rows.append((sid, kind, key, mood, e["cs"], *(e.get(l) for l in SOUND_LABEL_LANGS), json.dumps(match, ensure_ascii=False), data))
 
     for env, e in c["music"]["environments"].items():
         for mood in c["music"]["moods"]:
-            add(f"music-{env}-{mood}", "music", env, mood, e["cs"], [env])
+            add(f"music-{env}-{mood}", "music", env, mood, e, [env])
     for kind, section in (("creature", "creatures"), ("action", "actions")):
         for key, e in c["sfx"][section].items():
-            add(f"{kind}-{key}", kind, key, None, e["cs"], e.get("match", []))
+            add(f"{kind}-{key}", kind, key, None, e, e.get("match", []))
+    if rejected:
+        raise SystemExit(f"build_pack: {len(rejected)} sounds did not pass rag.sound_master: {', '.join(sorted(rejected)[:10])}")
     return rows
 
 

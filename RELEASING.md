@@ -1,7 +1,7 @@
 # Releasing
 
 Test builds go out through the shared CI/CD template in
-**`/Volumes/YOTTA/Dev/Distribution`** — that repo is the source of truth, not
+**`../Distribution`** — that repo is the source of truth, not
 this file. iOS → TestFlight, Android → Firebase App Distribution, both driven by
 a `v*` tag.
 
@@ -25,7 +25,7 @@ state:
 | `ci.yml` | 4 | **Working since 2026-09-26.** The first three failed: `flutter analyze` walks `app/packages/*` but `flutter pub get` in `app/` does not resolve them, and the golden screenshot tests compare pixels against a developer Mac. |
 | `release-android.yml` | 2 | **Failing.** See below. |
 
-The repo is `lioilsources/storyteller` (private), remote `origin`, default branch
+The repo is `lioilsources/storyteller` (public), remote `origin`, default branch
 `master`. All 15 secrets `setup-gh-secrets.sh` sets are in place (2026-09-25
 12:01).
 
@@ -43,23 +43,19 @@ workflow rewrites `version:` before archiving, so the `+1` committed in
 `pubspec.yaml` never reaches TestFlight and duplicate-build rejections can't
 happen.
 
-### What is still blocked
+### Known gaps
 
-**Android / Firebase.** Both runs failed and will keep failing: the two Firebase
-secrets are missing and nothing has been created on the Firebase side.
-`setup-gh-secrets.sh` does **not** set these two — they are step 4 in
-Distribution's `SKILL.md` and have to be done by hand:
-
-```sh
-gh secret set FIREBASE_ANDROID_APP_ID --repo lioilsources/storyteller --body "1:xxx:android:xxx"
-gh secret set FIREBASE_SERVICE_ACCOUNT_KEY --repo lioilsources/storyteller < service-account.json
-```
-
-before which you need, in the Firebase console: an Android app with package name
-`com.ol1n.storyteller`, its `google-services.json` saved to
-`app/android/app/`, and a service account with the *Firebase App Distribution
-Admin* role. The golden template also hardcodes the tester group alias `Alfa`;
-it must exist under that exact alias or the upload is an HTTP 400.
+**Android / Firebase** works since v1.9.1 (2026-12-17): a `v*` tag builds a
+signed AAB and APK, attaches them to the GitHub Release and uploads the APK to
+Firebase App Distribution (tester group `Alfa`, which must exist under that
+exact alias or the upload is an HTTP 400). The Firebase Android app
+`com.ol1n.storyteller` is in the second Firebase project; the shared
+`firebase-adminsdk` service account has the App Distribution Admin role there,
+so no separate key exists. All secrets, including `FIREBASE_ANDROID_APP_ID`
+and `FIREBASE_SERVICE_ACCOUNT_KEY`, are set by Distribution's
+`distctl secrets sync storyteller --apply` (run by Olin). A manual
+`workflow_dispatch` run builds and uploads to Firebase but not to the GitHub
+Release.
 
 **Local iOS release builds.** Still unverified, and expected to fail: the
 Release config is Manual signing with a `CI_PROFILE_NAME` placeholder that only
@@ -90,7 +86,7 @@ and Firebase see — follows the convention.
 ## Step 0 — create the remote (nothing below works without it)
 
 ```sh
-cd /Volumes/YOTTA/Dev/storyteller
+# in the repo root
 gh repo create lioilsources/storyteller --private --source=. --remote=origin
 # or, if the repo already exists on GitHub:
 # git remote add origin git@github.com:lioilsources/storyteller.git
@@ -109,7 +105,7 @@ What this app needs, with its own values:
 Store distribution provisioning profile for it. Save the download to:
 
 ```
-/Volumes/YOTTA/Dev/Distribution/Apple/Storyteller/<anything>.mobileprovision
+../Distribution/Apple/Storyteller/<anything>.mobileprovision
 ```
 
 `setup-gh-secrets.sh` reads it from exactly that path. The iOS distribution
@@ -125,25 +121,20 @@ Bundle ID"* even though build and signing succeeded.
 hand**; Play refuses API/CI uploads until one manual release exists.
 
 ```sh
-cd /Volumes/YOTTA/Dev/storyteller/app && flutter build appbundle --release
+cd app && flutter build appbundle --release
 ```
 
 That local build is unsigned-for-upload until a keystore exists (step 2 creates
 it), so run it after step 2 or it will be debug-signed and Play will reject it.
 
-**Firebase** — add an Android app with package name `com.ol1n.storyteller`, then
-place two files where the secrets script looks for them:
-
-```
-Distribution/Android/Storyteller/google-services.json          ← app id lookup
-Distribution/Android/_GoogleConsole/Firebase/<project>-*.json  ← service account
-```
-
-and a copy of `google-services.json` into `app/android/app/`. The service
-account must be the Firebase one (`firebase-adminsdk-…`), **not** the Google
-Play publisher SA — the latter has no App Distribution permission and CI dies
-with HTTP 403. It needs the *Firebase App Distribution Admin* role
-(`roles/firebaseappdistro.admin`).
+**Firebase** — done (2026-12-17). The Android app `com.ol1n.storyteller` is in
+the second Firebase project (the first is at its app limit). The shared
+Firebase service account (`firebase-adminsdk-…`, **not** the Google Play
+publisher SA, which has no App Distribution permission and fails with HTTP 403)
+has the *Firebase App Distribution Admin* role in both projects, so there is
+one key, no second one. Secrets: `distctl secrets sync storyteller
+--firebase-app-id <ID> --apply` in the Distribution repo; the App ID is read in
+Firebase → Project settings. No `google-services.json` is needed in this repo.
 
 **Firebase tester group** — `release-android.yml` uploads to the group alias
 `Alfa` (hardcoded in the golden template). Create that group, by that exact
@@ -155,8 +146,8 @@ missing group is an HTTP 400 at upload time.
 `align-project.sh` **is already done** — it was run for this repo with:
 
 ```sh
-/Volumes/YOTTA/Dev/Distribution/scripts/align-project.sh \
-  --target /Volumes/YOTTA/Dev/storyteller \
+../Distribution/scripts/align-project.sh \
+  --target . \
   --app-dir app \
   --app-name Storyteller \
   --bundle-id com.ol1n.storyteller \
@@ -171,7 +162,7 @@ Then the secrets, which is the only step left that touches credentials:
 
 ```sh
 export BW_SESSION=$(bw unlock --raw)          # export, not just set
-/Volumes/YOTTA/Dev/Distribution/scripts/setup-gh-secrets.sh \
+../Distribution/scripts/setup-gh-secrets.sh \
   --repo lioilsources/storyteller \
   --app Storyteller \
   --bundle-id com.ol1n.storyteller
@@ -194,13 +185,13 @@ Set by `setup-gh-secrets.sh`; these are the exact names, read out of the script.
 
 | Secret | Read by | Source |
 |---|---|---|
-| `IOS_P12_BASE64` | release-ios | Bitwarden note `CI / IOS_P12_BASE64` (shared) |
-| `IOS_P12_PASSWORD` | release-ios | Bitwarden `CI / IOS_P12_PASSWORD` |
-| `IOS_KEYCHAIN_PASSWORD` | release-ios | Bitwarden `CI / IOS_KEYCHAIN_PASSWORD` |
-| `IOS_TEAM_ID` | release-ios | Bitwarden `CI / IOS_TEAM_ID` |
+| `IOS_P12_BASE64` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) (shared) |
+| `IOS_P12_PASSWORD` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
+| `IOS_KEYCHAIN_PASSWORD` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
+| `IOS_TEAM_ID` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
 | `IOS_PROVISION_PROFILE_BASE64` | release-ios | `Apple/Storyteller/*.mobileprovision` |
-| `APP_STORE_CONNECT_API_KEY_ID` | release-ios | Bitwarden `CI / ASC_API_KEY_ID` |
-| `APP_STORE_CONNECT_API_ISSUER_ID` | release-ios | Bitwarden `CI / ASC_API_ISSUER_ID`, with a hardcoded fallback in the script |
+| `APP_STORE_CONNECT_API_KEY_ID` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
+| `APP_STORE_CONNECT_API_ISSUER_ID` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`), with a hardcoded fallback in the script |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | release-ios | base64 of `Apple/_Keys/AuthKey_*.p8` |
 | `ANDROID_KEYSTORE_BASE64` | release-android | `Android/Storyteller/upload-keystore.jks` |
 | `ANDROID_KEYSTORE_PASSWORD` | release-android | Bitwarden `Storyteller Android Signing` |

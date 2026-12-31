@@ -275,19 +275,19 @@ flutter test --exclude-tags screenshots   # 39 tests, no device needed
 flutter run                                # needs a connected device or simulator
 ```
 
-## Languages (2026-11-10)
+## Languages
 
-The UI is localized into 45 languages with Flutter gen-l10n: `lib/l10n/app_cs.arb`
-is the template (Czech, with the `@` metadata), `app_en.arb` and 43 more locales
-(`pt`/`pt_BR`/`pt_PT`, `zh`/`zh_Hans`/`zh_Hant`) sit next to it, and the generated
-`app_localizations*.dart` are committed. Run `flutter gen-l10n` after changing an ARB.
-`lib/l10n/l10n.dart` resolves the device locale (fallback English, `no` maps to
-`nb`); tests pin Czech through `debugLocale` in `test/flutter_test_config.dart`.
+The UI is localized into 44 languages (`supportedLangs` in `lib/l10n/lang.dart`)
+with Flutter gen-l10n: `lib/l10n/app_cs.arb` is the template (Czech, with the `@`
+metadata), the other 43 sit next to it (`zh` is Simplified, `zh_Hant` Traditional;
+Portuguese is one, Brazilian, also for pt-PT). The generated `lib/l10n/gen/` is
+committed: run `flutter gen-l10n` after changing an ARB. `resolveLang` maps the
+device locales to the app language (`no` to `nb`, `iw` to `he`, unknown to English);
+`context.l10n` / `l10nFor(lang)` give the strings; tests pin Czech through
+`test/flutter_test_config.dart`.
 
-What is *not* translated, because it is content and not UI: the tales, the hints,
-sound names, region and landmark names (all Czech, from the packs and
-`assets/geo/*.json`). Country names come from CLDR (`lib/globe/country_names.dart`,
-generated); Czech keeps its hand-written declined forms in `country_names_cs.dart`.
-The curated fallback cards (`mockCastPool`, `taskPool`, …) are localized by id in
-`castLabel` / `motifLabel`. Hint templates must keep `{who}` as a plain subject
-(no declension, no gendered pronoun), see `lib/narrate/beat.dart`.
+Only cs, en, de, pt, es and fr have hand-written content tables next to the UI:
+curated card labels (`curated_*.dart`), hint prompts (`narrate/beat.dart`),
+declined country names (`globe/country_names_*.dart`) and tale packs. Every other
+language gets the UI, country names from CLDR (`globe/country_names_cldr.dart`,
+generated) and English content (Czech for Slovak): `RagStore.contentLangOf`.

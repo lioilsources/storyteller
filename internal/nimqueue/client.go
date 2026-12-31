@@ -25,6 +25,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 )
@@ -39,8 +40,18 @@ const (
 	ModelFluxKontext Model = "flux-kontext"
 )
 
+// DefaultURL is the gen-queue address on the LAN. The host comes from
+// SPARK_HOST: this repo is public, so the address never lives in it.
+func DefaultURL() string {
+	host := os.Getenv("SPARK_HOST")
+	if host == "" {
+		host = "localhost"
+	}
+	return "http://" + host + ":8091"
+}
+
 type Client struct {
-	BaseURL              string // e.g. http://SPARK_HOST:8091 (LAN) or https://llm.ol1n.com (public)
+	BaseURL              string // e.g. http://$SPARK_HOST:8091 (LAN) or https://llm.ol1n.com (public)
 	CFAccessClientID     string // only needed for the public route
 	CFAccessClientSecret string
 	HTTP                 *http.Client

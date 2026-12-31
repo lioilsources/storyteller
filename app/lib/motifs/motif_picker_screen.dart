@@ -3,17 +3,18 @@ import 'dart:math' as math;
 
 import 'package:cute_kid_fonts/cute_kid_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/kid_text.dart';
 import 'motif.dart';
-import '../l10n/l10n.dart';
 
 /// "Pick one of three, or shuffle" — the original §1.1 mechanic, kept
 /// deliberately simpler than the cast composer's per-card reroll:
 /// there's no per-slot swap here because there's only one slot. Reused
 /// for task/problem/ending by passing a different [category].
 class MotifPickerScreen extends StatefulWidget {
-  const MotifPickerScreen({super.key, required this.category, required this.onSelected, this.countryIso, this.packPool});
+  const MotifPickerScreen({super.key, required this.category, required this.onSelected, this.countryIso, this.packPool, this.lang = 'cs'});
 
   final MotifCategory category;
   final ValueChanged<Motif> onSelected;
@@ -26,6 +27,9 @@ class MotifPickerScreen extends StatefulWidget {
   /// [countryIso]. When non-empty they replace the hand-curated pool: the
   /// point of this build is to try the app on what the pipeline wrote.
   final List<Motif>? packPool;
+
+  /// The language of the hand-curated cards (`motifPoolIn`).
+  final String lang;
 
   @override
   State<MotifPickerScreen> createState() => _MotifPickerScreenState();
@@ -49,7 +53,7 @@ class _MotifPickerScreenState extends State<MotifPickerScreen> {
   List<Motif> get _pool {
     final pack = widget.packPool;
     if (pack != null && pack.isNotEmpty) return pack;
-    final all = motifPools[widget.category]!;
+    final all = motifPoolIn(widget.category, widget.lang);
     final iso = widget.countryIso;
     if (iso == null) return all;
     final filtered = [for (final m in all) if (m.country == iso) m];
@@ -80,7 +84,10 @@ class _MotifPickerScreenState extends State<MotifPickerScreen> {
     }
   }
 
-  void _shuffle() => setState(() => _shown = _drawSome());
+  void _shuffle() {
+    Telemetry.feature('motif_shuffle');
+    setState(() => _shown = _drawSome());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +172,7 @@ class _MotifTile extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
                   decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black54])),
-                  child: StoryCardLabel(motifLabel(context.l10n, motif)),
+                  child: StoryCardLabel(motif.label),
                 ),
               ),
             ],

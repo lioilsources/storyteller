@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show ValueListenable, debugPrint;
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// The one door to StoreKit 2 / Play Billing (STORYTELLER_MONETIZATION_PLAN.md
@@ -110,6 +110,75 @@ class UnlockedStoreGateway extends NoStoreGateway {
 }
 
 const unlockAllForDev = bool.fromEnvironment('STORYTELLER_UNLOCK_ALL');
+
+/// Ol1n Pass products, sold and finished by RevenueCat, never by the app.
+bool isPassProduct(String id) =>
+    id.startsWith('com.ol1n.pass.') || id.startsWith('pass_');
+
+/// [inner] plus Ol1n Pass: while [hasPass] is true the user owns everything
+/// (`*`), as in development builds. The Pass is never written to
+/// `entitlements.json`: the Pass package keeps its own cache, and a refunded
+/// Pass takes everything back. "Obnovit nákupy" restores the Pass too.
+class PassStoreGateway implements StoreGateway {
+  PassStoreGateway(this.inner, this.hasPass, {this.restorePass}) {
+    hasPass.addListener(_onPass);
+    _sub = inner.changes.listen((owned) => _emit(owned));
+  }
+
+  final StoreGateway inner;
+  final ValueListenable<bool> hasPass;
+  final Future<void> Function()? restorePass;
+
+  final _changes = StreamController<Set<String>>.broadcast();
+  StreamSubscription<Set<String>>? _sub;
+
+  Set<String> _with(Set<String> owned) =>
+      hasPass.value ? {...owned, '*'} : owned;
+
+  void _emit(Set<String> owned) {
+    if (!_changes.isClosed) _changes.add(_with(owned));
+  }
+
+  Future<void> _onPass() async => _emit(await inner.entitlements());
+
+  @override
+  Future<bool> isAvailable() => inner.isAvailable();
+
+  @override
+  Future<Map<String, StoreProduct>> products(Set<String> ids) =>
+      inner.products(ids);
+
+  @override
+  Future<Set<String>> entitlements() async => _with(await inner.entitlements());
+
+  @override
+  Future<bool> owns(String productId) async =>
+      hasPass.value || await inner.owns(productId);
+
+  @override
+  Future<Purchase> buy(String productId) => inner.buy(productId);
+
+  @override
+  Future<Set<String>> restore() async {
+    try {
+      await restorePass?.call();
+    } catch (e) {
+      debugPrint('Pass restore: $e');
+    }
+    return inner.restore();
+  }
+
+  @override
+  Stream<Set<String>> get changes => _changes.stream;
+
+  @override
+  void dispose() {
+    hasPass.removeListener(_onPass);
+    _sub?.cancel();
+    _changes.close();
+    inner.dispose();
+  }
+}
 
 /// The real stores through `package:in_app_purchase`.
 ///
@@ -224,6 +293,8 @@ class InAppStoreGateway implements StoreGateway {
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
+      // Ol1n Pass belongs to RevenueCat, which finishes its transactions.
+      if (isPassProduct(p.productID)) continue;
       final outcome = switch (p.status) {
         PurchaseStatus.purchased || PurchaseStatus.restored => Purchase.bought,
         PurchaseStatus.pending => Purchase.pending,

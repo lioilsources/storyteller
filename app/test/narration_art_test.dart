@@ -45,7 +45,6 @@ Future<void> _pump(WidgetTester tester, StoryDraft draft, {RagStore? store}) asy
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('cs'),
       theme: storyThemeData(),
       builder: (context, child) => KidTheme(data: storyKidTheme, child: child!),
       home: const NarrationScreen(),

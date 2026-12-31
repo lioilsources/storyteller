@@ -5,13 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/l10n.dart';
 import '../packs/pack_manifest.dart';
 import '../packs/pack_providers.dart';
-import '../packs/storage_sheet.dart' show StorageSheet;
+import '../packs/storage_sheet.dart' show StorageSheet, formatBytes;
 import '../rag/rag_providers.dart';
 import '../story/story_draft.dart';
+import '../telemetry/compose_telemetry.dart';
+import '../telemetry/settings_sheet.dart';
 import '../theme/kid_text.dart';
 import 'country.dart';
 import 'feature.dart';
@@ -32,6 +35,7 @@ const globeSightKey = Key('globe-sight');
 const globeZoomInKey = Key('globe-zoom-in');
 const globeZoomOutKey = Key('globe-zoom-out');
 const globeWholeKey = Key('globe-whole');
+const globeSettingsKey = Key('globe-settings');
 
 /// STORYTELLER_PLAN.md §1.1b — the spinning globe, the app's home
 /// screen. Drag to rotate, fling to keep spinning, pinch to zoom, tap a
@@ -101,6 +105,9 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
   /// Germany and nothing the packs added was anywhere in sight.
   bool _aimedAtPack = false;
   bool _touched = false;
+
+  /// `error_shown: globe_load` goes out once, not on every rebuild.
+  bool _loadErrorShown = false;
 
   void _aimAtPackRichest(CountryIndex index, Map<String, int> packCounts) {
     _aimedAtPack = true;
@@ -281,6 +288,7 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
   /// A throw is a whole-planet thing, so a zoomed-in view backs out first.
   void _spin() {
     _touched = true;
+    Telemetry.feature('globe_spin');
     void spin() {
       setState(() {
         _spinning = true;
@@ -316,6 +324,7 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
     // and a tap there means the country underneath (which flies in anyway).
     for (final icon in _icons.reversed) {
       if (icon.region == null && icon.rect.deflate(icon.rect.width * 0.1).contains(d.localPosition)) {
+        Telemetry.feature('landmark_tap');
         setState(() {
           _spinning = false;
           _pin = icon;
@@ -367,6 +376,10 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
       // No spinner: an always-mounted CircularProgressIndicator never
       // lets pumpAndSettle finish, and 114 KB of JSON is a blink anyway.
       final failed = ref.watch(countryIndexProvider).hasError;
+      if (failed && !_loadErrorShown) {
+        _loadErrorShown = true;
+        Telemetry.errorShown('globe_load');
+      }
       return Scaffold(
         backgroundColor: const Color(0xFFFFFBF2),
         body: Center(
@@ -453,13 +466,27 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
         actions: [
           if (repo != null)
             IconButton(
-              tooltip: context.l10n.globeStored,
+              tooltip: context.l10n.globeDownloadedTooltip,
               icon: const Icon(Icons.sd_storage_outlined),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                builder: (_) => const StorageSheet(),
-              ),
+              onPressed: () {
+                Telemetry.feature('storage');
+                showModalBottomSheet<void>(
+                  context: context,
+                  builder: (_) => const StorageSheet(),
+                );
+              },
             ),
+          // Always: "Ohodnotit appku"; the statistics switch only in a
+          // build that measures (SettingsSheet).
+          IconButton(
+            key: globeSettingsKey,
+            tooltip: 'Nastavení',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              builder: (_) => const SettingsSheet(),
+            ),
+          ),
         ],
       ),
       body: SafeArea(
@@ -579,6 +606,7 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
                         ).showSnackBar(SnackBar(content: Text(err)));
                       }
                     },
+              onLockedTap: () => Telemetry.lockedTap('country_empty'),
               onUse: focused == null || !covered.contains(focused.iso)
                   ? null
                   : () {
@@ -586,6 +614,7 @@ class _GlobeScreenState extends ConsumerState<GlobeScreen>
                           .read(storyDraftProvider.notifier)
                           .setCountry(focused.iso, focused.name);
                       repo?.touch(focused.iso);
+                      ComposeTelemetry.start(manifest?.regionOf(focused.iso)?.code);
                       context.go('/cast');
                     },
             ),
@@ -696,7 +725,7 @@ class _ZoomButtons extends StatelessWidget {
 /// The plan's "vizitka země" (§1.1b) — what you're looking at, what we
 /// actually have from there, and the way into the story from here.
 class _CountryCard extends StatelessWidget {
-  const _CountryCard({required this.country, required this.packMotifs, required this.packTales, required this.spinning, required this.onSpin, required this.onUse, this.region, this.sight, this.nature, this.onZoomIn, this.tales, this.packs, this.offer, this.progress, this.onDownload});
+  const _CountryCard({required this.country, required this.packMotifs, required this.packTales, required this.spinning, required this.onSpin, required this.onUse, required this.onLockedTap, this.region, this.sight, this.nature, this.onZoomIn, this.tales, this.packs, this.offer, this.progress, this.onDownload});
 
   final Country? country;
 
@@ -713,6 +742,9 @@ class _CountryCard extends StatelessWidget {
   final VoidCallback onSpin;
   final VoidCallback? onUse;
 
+  /// A tap on the disabled "Vyprávět …" of a country with no tales.
+  final VoidCallback onLockedTap;
+
   /// What the manifest knows of the country's tales, on the device or not,
   /// and the region whose packs carry them.
   final CountryTales? tales;
@@ -725,15 +757,19 @@ class _CountryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final c = country;
     final r = region;
+    final l = context.l10n;
     final sights = [?sight, ?nature].join(' · ');
-    final tell = FilledButton(
+    final button = FilledButton(
       onPressed: r != null ? onZoomIn : onUse,
       style: FilledButton.styleFrom(backgroundColor: const Color(0xFF3E2723)),
-      child: FittedBox(fit: BoxFit.scaleDown, child: Text(r != null ? l.globeZoomToRegion(r.name) : c == null ? l.globeTellHere : l.globeTellFrom(c.placeIn(l.localeName)))),
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(r != null ? l.globeZoomInto(r.name) : c == null ? l.globeTellHere : l.globeTellFrom(c.from))),
     );
+    // A disabled button lets the tap through to here (measuring only).
+    final tell = r == null && c != null && onUse == null
+        ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: onLockedTap, child: button)
+        : button;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: const BoxDecoration(
@@ -760,7 +796,7 @@ class _CountryCard extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: BubbleText(
-                          r?.name ?? c?.nameIn(l.localeName) ?? l.globeOpenSea,
+                          r?.name ?? c?.name ?? l.globeOpenSea,
                           key: globeFocusNameKey,
                           size: 24,
                           maxLines: 1,
@@ -778,23 +814,23 @@ class _CountryCard extends StatelessWidget {
                       height: 36,
                       child: Text(
                       r != null
-                          ? l.globeRegionCountries(r.isos.length)
+                          ? l.globeRegionCount(r.isos.length)
                           : c == null
                           ? l.globeTurnToCountry
                           // The manifest knows every pack's tales, also the
                           // ones not here yet; else what the pickers can offer
                           // wins over the geo asset's corpus counts.
                           : tales != null && packs != null && tales!.tales + tales!.coming > 0
-                              ? talesInPacks(tales!, packs!, packTales, l)
+                              ? talesInPacks(l, tales!, packs!, packTales)
                           : packMotifs > 0 && packTales > 0
-                              ? motifsFromTales(packMotifs, packTales, l)
+                              ? l.motifsFromTales(packMotifs, packTales)
                               : c.motifs > 0 && packMotifs > 0
-                                  ? l.motifsPlusPack(motifsFromTales(c.motifs, c.tales, l), packMotifs)
+                                  ? l.plusFromPack(l.motifsFromTales(c.motifs, c.tales), packMotifs)
                                   : c.motifs > 0
-                                      ? motifsFromTales(c.motifs, c.tales, l)
+                                      ? l.motifsFromTales(c.motifs, c.tales)
                                       : packMotifs > 0
                                           ? l.motifsFromPack(packMotifs)
-                                          : l.globeNoTales,
+                                          : l.globeNothingHere,
                       style: TextStyle(
                         color: r == null && c != null && (c.motifs > 0 || packMotifs > 0 || (tales?.tales ?? 0) > 0) ? const Color(0xFF2E7D32) : const Color(0x993E2723),
                         fontSize: 13,
@@ -855,17 +891,17 @@ class _OfferButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final o = offer;
     final p = progress;
     final buying = o.price != null;
+    final l = context.l10n;
     if (p != null) {
       if (!wide) return SizedBox(width: 48, child: Center(child: CircularProgressIndicator(strokeWidth: 3, value: p <= 0 ? null : p, color: const Color(0xFF2E7D32))));
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(p < 0 ? l.offerWaiting : l.offerDownloading((p * 100).round()), style: const TextStyle(color: Color(0x993E2723), fontSize: 13)),
+          Text(p < 0 ? l.offerWaitingStore : l.offerDownloading((p * 100).round()), style: const TextStyle(color: Color(0x993E2723), fontSize: 13)),
           const SizedBox(height: 6),
           LinearProgressIndicator(value: p < 0 ? null : p, color: const Color(0xFF2E7D32)),
         ],
@@ -876,15 +912,15 @@ class _OfferButton extends StatelessWidget {
         ? buying
             ? l.offerBuy(o.name, n, o.price!)
             : o.part == null
-                ? l.offerDownloadFree(o.name, n, formatBytes(o.file.size, l.localeName))
-                : l.offerDownloadPart(o.name, n, formatBytes(o.file.size, l.localeName))
+                ? l.offerDownloadFree(o.name, n, formatBytes(o.file.size, l))
+                : l.offerDownloadOwned(o.name, n, formatBytes(o.file.size, l))
         : buying
             ? '+$n · ${o.price}'
-            : '+$n (${formatBytes(o.file.size, l.localeName)})';
+            : '+$n (${formatBytes(o.file.size, l)})';
     final icon = Icon(buying ? Icons.add_shopping_cart : Icons.download, size: 18);
     final text = FittedBox(fit: BoxFit.scaleDown, child: Text(label));
     final key = buying ? globeBuyKey : globeDownloadKey;
-    final tooltip = buying ? l.offerBuy(o.name, n, o.price!) : l.offerDownloadTip(o.name);
+    final tooltip = buying ? l.offerBuy(o.name, n, o.price!) : l.offerDownloadTooltip(o.name);
     return Tooltip(
       message: tooltip,
       child: wide
@@ -922,21 +958,17 @@ class PackOffer {
 ///     48 pohádek · 1 zdarma, 47 v dílech Afrika 1–3 · máš 1
 ///     5 pohádek zdarma · dalších 43 chystáme
 ///     Chystáme odsud 12 pohádek do balíčku Afrika.
-String talesInPacks(CountryTales t, RegionPacks r, int have, AppLocalizations l) {
+String talesInPacks(AppLocalizations l, CountryTales t, RegionPacks r, int have) {
   if (t.tales == 0) return l.talesComing(t.coming, r.name);
   final ns = t.parts.keys.toList()..sort();
   final where = [
-    if (t.free > 0 && t.inParts > 0) l.cardFree(t.free),
-    if (t.inParts > 0) l.cardInParts(ns.length, t.inParts, r.name, ns.length == 1 ? '${ns.first}' : '${ns.first}–${ns.last}'),
+    if (t.free > 0 && t.inParts > 0) l.talesFreeCount(t.free),
+    if (t.inParts > 0) l.talesInParts(t.inParts, ns.length, r.name, ns.length == 1 ? '${ns.first}' : '${ns.first}–${ns.last}'),
   ].join(', ');
   return [
-    t.inParts == 0 ? l.talesCountFree(t.tales) : l.talesCount(t.tales),
+    t.inParts == 0 ? l.talesTotalFree(t.tales) : l.talesTotal(t.tales),
     if (where.isNotEmpty) where,
-    if (t.inParts > 0 && have > 0 && have < t.tales) l.cardHave(have),
-    if (t.inParts == 0 && t.coming > 0) l.cardMoreComing(t.coming),
+    if (t.inParts > 0 && have > 0 && have < t.tales) l.talesYouHave(have),
+    if (t.inParts == 0 && t.coming > 0) l.talesMoreComing(t.coming),
   ].join(' · ');
 }
-
-/// "N motivů z M pohádek" ("3 motifs from 2 tales"), each count with its
-/// own plural.
-String motifsFromTales(int motifs, int tales, AppLocalizations l) => l.motifsFromTales(l.motifCount(motifs), l.fromTaleCount(tales));

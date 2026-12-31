@@ -8,6 +8,6 @@ Nukkumaanmenoaika, lapsi haluaa sadun eikä mikään tule mieleen? Pohádkomat a
 • Kuiskaaja ohjaa askel askeleelta ja antaa jumiin jäädessä vihjeen, josta ponnistaa. Ei koskaan lausetta luettavaksi.
 • Kuva jokaiseen vaiheeseen ja äänet, jotka soitat itse: kettu, pöllö, lohikäärme, tuuli, ukkonen, taika.
 • Aiheet ovat peräisin oikeista vapaasti käytettävistä saduista: Erben, Němcová, Grimmin veljekset, Andersen, Perrault ja kokoelmat Afrikasta, Aasiasta, Kaukasukselta ja Amerikoista.
-• Toimii ilman verkkoyhteyttä. Ei tiliä, ei mainoksia, ei seurantaa.
+• Toimii ilman verkkoyhteyttä. Ei tiliä, ei mainoksia. Vain nimettömiä käyttötilastoja, jotka voit kytkeä pois.
 
-Sovellus puhuu sinun kieltäsi (45 kieltä). Sadut, vihjeet ja äänten nimet ovat toistaiseksi vain tšekiksi.
+Sovellus puhuu sinun kieltäsi (44 kieltä). Sadut, vihjeet ja äänten nimet ovat toistaiseksi vain englanniksi.

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/curated_en.dart';
 import '../l10n/l10n.dart';
 import '../rag/rag_store.dart';
 
@@ -36,6 +37,9 @@ class Motif {
       imageBytes: m.jpeg,
     );
   }
+
+  /// The same card under another label (a translation).
+  Motif withLabel(String l) => Motif(id: id, label: l, emoji: emoji, gradient: gradient, imagePath: imagePath, country: country, packMotifId: packMotifId, sentence: sentence, imageBytes: imageBytes);
 
   final String id;
   final String label;
@@ -79,39 +83,6 @@ extension MotifCategoryLabels on MotifCategory {
         MotifCategory.ending => l.motifEndingCaption,
       };
 }
-
-/// The card's label in the app's language. Curated cards are looked up by
-/// id; motifs from a pack (`pack:…`) carry the title the pack was written in.
-String motifLabel(AppLocalizations l, Motif m) => switch (m.id) {
-  'task-wine' => l.motifTaskWine,
-  'task-diamonds' => l.motifTaskDiamonds,
-  'task-ring-duck' => l.motifTaskRingDuck,
-  'task-giants' => l.motifTaskGiants,
-  'task-tom-thumb' => l.motifTaskTomThumb,
-  'task-swineherd' => l.motifTaskSwineherd,
-  'task-bell' => l.motifTaskBell,
-  'task-golden-object' => l.motifTaskGoldenObject,
-  'task-pebbles' => l.motifTaskPebbles,
-  'problem-fox-pride' => l.motifProblemFoxPride,
-  'problem-lazy-sister' => l.motifProblemLazySister,
-  'problem-witch-boots' => l.motifProblemWitchBoots,
-  'problem-tailor-doubt' => l.motifProblemTailorDoubt,
-  'problem-lions' => l.motifProblemLions,
-  'problem-eagle' => l.motifProblemEagle,
-  'problem-truth' => l.motifProblemTruth,
-  'problem-old-house' => l.motifProblemOldHouse,
-  'problem-breadcrumbs' => l.motifProblemBreadcrumbs,
-  'ending-trick-wins' => l.motifEndingTrickWins,
-  'ending-truth-child' => l.motifEndingTruthChild,
-  'ending-new-home' => l.motifEndingNewHome,
-  'ending-happy-together' => l.motifEndingHappyTogether,
-  'ending-kiss-wakes' => l.motifEndingKissWakes,
-  'ending-leapfrog' => l.motifEndingLeapfrog,
-  'ending-curse-broken' => l.motifEndingCurseBroken,
-  'ending-welcomed-home' => l.motifEndingWelcomedHome,
-  'ending-slipper' => l.motifEndingSlipper,
-  _ => m.label,
-};
 
 const taskPool = <Motif>[
   Motif(id: 'task-wine', label: 'Kdo vypije sklep vína', emoji: '🍷', gradient: [Color(0xFFEF5350), Color(0xFFE57373)], imagePath: 'assets/motifs/task-wine.jpg', country: 'DE'),
@@ -165,3 +136,10 @@ const _packPalettes = <List<Color>>[
   [Color(0xFF6D4C41), Color(0xFFBCAAA4)],
   [Color(0xFF1E88E5), Color(0xFF90CAF9)],
 ];
+
+/// [motifPools] in [lang]: Czech as written, others from [curatedLabels].
+List<Motif> motifPoolIn(MotifCategory c, String lang) => lang == 'cs'
+    ? motifPools[c]!
+    : _motifsIn.putIfAbsent(lang, () => {for (final e in motifPools.entries) e.key: [for (final m in e.value) m.withLabel(curatedLabelsIn(lang)[m.id] ?? m.label)]})[c]!;
+
+final _motifsIn = <String, Map<MotifCategory, List<Motif>>>{};

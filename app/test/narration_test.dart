@@ -2,15 +2,17 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:storyteller/cast/cast_member.dart';
 import 'package:storyteller/globe/globe_screen.dart';
+import 'package:storyteller/l10n/l10n.dart';
 import 'package:storyteller/narrate/beat.dart';
 import 'package:storyteller/narrate/narration_screen.dart';
 import 'package:storyteller/story/osnova_screen.dart';
+import 'package:storyteller/telemetry/liveops.dart';
 
 import 'globe_entry.dart';
 import 'kid_finders.dart';
-import 'package:storyteller/l10n/l10n.dart';
 
 /// Walks the whole flow and stops on the outline, ready for "Vyprávím →".
 Future<void> _toOsnova(WidgetTester tester) async {
@@ -39,7 +41,7 @@ void main() {
 
     test('every beat has prompts, and they are questions or openings', () {
       for (final beat in StoryBeat.values) {
-        final hints = hintsFor(beat, cast, deviceL10n, rng: Random(1));
+        final hints = hintsFor(beat, cast, rng: Random(1));
         expect(hints, isNotEmpty, reason: '$beat has no prompts');
         for (final h in hints) {
           expect(h.trim(), isNotEmpty);
@@ -63,7 +65,7 @@ void main() {
       // so the prompts simply never use one. (Rule 2 in beat.dart.)
       const gendered = [' jí ', ' ji ', ' ní ', ' mu ', ' ho ', ' jeho ', ' její ', ' jemu '];
       for (final beat in StoryBeat.values) {
-        for (final h in hintsFor(beat, cast, deviceL10n, rng: Random(4))) {
+        for (final h in hintsFor(beat, cast, rng: Random(4))) {
           for (final p in gendered) {
             expect(' $h '.toLowerCase().contains(p), isFalse, reason: 'gendered pronoun "$p" in: "$h"');
           }
@@ -82,7 +84,7 @@ void main() {
       // that treated it as one.
       const prepositions = ['bys', 'na', 'do', 'od', 'pro', 'za', 'k', 'ke', 'o', 'u', 'v', 've'];
       for (final beat in StoryBeat.values) {
-        for (final raw in rawHints(beat, deviceL10n)) {
+        for (final raw in rawHints(beat)) {
           final idx = raw.indexOf('{postava}');
           if (idx <= 0) continue;
           final before = raw.substring(0, idx).trim().split(RegExp(r'\s+')).last.toLowerCase();
@@ -92,7 +94,7 @@ void main() {
     });
 
     test('prompts name a character the parent actually picked', () {
-      final hints = hintsFor(StoryBeat.cast, cast, deviceL10n, rng: Random(2));
+      final hints = hintsFor(StoryBeat.cast, cast, rng: Random(2));
       expect(hints.any((h) => h.contains('Liška')), isTrue);
       for (final h in hints) {
         expect(h.contains('{postava}'), isFalse, reason: 'placeholder leaked to the parent: "$h"');
@@ -100,15 +102,15 @@ void main() {
     });
 
     test('an empty cast falls back to a word, never the placeholder', () {
-      for (final h in hintsFor(StoryBeat.task, const [], deviceL10n, rng: Random(3))) {
+      for (final h in hintsFor(StoryBeat.task, const [], rng: Random(3))) {
         expect(h.contains('{postava}'), isFalse);
       }
     });
 
     test('the order differs between tellings', () {
       // Same four beats should not produce the same bedtime twice.
-      final a = hintsFor(StoryBeat.problem, cast, deviceL10n, rng: Random(1));
-      final b = hintsFor(StoryBeat.problem, cast, deviceL10n, rng: Random(9));
+      final a = hintsFor(StoryBeat.problem, cast, rng: Random(1));
+      final b = hintsFor(StoryBeat.problem, cast, rng: Random(9));
       expect(a, isNot(equals(b)));
       expect(a.toSet(), equals(b.toSet()), reason: 'shuffling must not drop or invent prompts');
     });
@@ -128,7 +130,7 @@ void main() {
       await _toNarration(tester);
 
       for (final beat in StoryBeat.values) {
-        expect(findKidText(beat.title(deviceL10n)), findsOneWidget, reason: 'beat ${beat.name} missing');
+        expect(findKidText(beat.title(_cs)), findsOneWidget, reason: 'beat ${beat.name} missing');
         if (beat != StoryBeat.values.last) {
           await tester.tap(find.byKey(narrationNextKey));
           await tester.pumpAndSettle();
@@ -184,6 +186,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(globeCanvasKey), findsOneWidget);
     });
+
+    testWidgets('a tale told to the end is the review checkpoint', (tester) async {
+      final events = <String>[];
+      final moments = <String>[];
+      final realMoment = reviewMoment;
+      reviewMoment = moments.add;
+      addTearDown(() {
+        reviewMoment = realMoment;
+        Ol1nLiveOps.resetForTest();
+      });
+      await tester.runAsync(() => Ol1nLiveOps.init(
+            LiveOpsConfig(app: 'pohadkomat', appVersion: '0.0.0', store: MemoryLiveOpsStore(), meter: (e, _) => events.add(e)),
+            observeLifecycle: false,
+          ));
+
+      await _toNarration(tester);
+      for (var i = 0; i < StoryBeat.values.length - 1; i++) {
+        await tester.tap(find.byKey(narrationNextKey));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(narrationNextKey));
+      await tester.pumpAndSettle();
+      expect(events, ['core_action']);
+      expect(moments, isEmpty, reason: 'not while "Dobrou noc" is still up');
+
+      await tester.tap(find.text('Zavřít'));
+      await tester.pumpAndSettle();
+      expect(moments, [kStoryFinished]);
+    });
   });
 }
 
@@ -194,3 +225,5 @@ int _promptCount(WidgetTester tester) => tester
     .widgetList<Container>(find.byType(Container))
     .where((c) => (c.decoration as BoxDecoration?)?.color == const Color(0xFFFFF3E0))
     .length;
+
+final _cs = lookupAppLocalizations(const Locale('cs'));

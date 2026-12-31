@@ -4,18 +4,21 @@ import 'package:cute_kid_fonts/cute_kid_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:rag_embed/rag_embed.dart';
 
 import '../cast/cast_member.dart';
+import '../l10n/l10n.dart';
+import '../l10n/lang.dart';
 import '../motifs/motif.dart';
 import '../rag/outline.dart';
 import '../rag/rag_providers.dart';
 import '../rag/rag_store.dart';
 import '../rag/soundboard.dart';
 import '../story/story_draft.dart';
+import '../telemetry/liveops.dart';
 import '../theme/kid_text.dart';
 import 'beat.dart';
-import '../l10n/l10n.dart';
 
 const narrationHintKey = Key('narration-hint');
 const narrationNextKey = Key('narration-next');
@@ -76,6 +79,22 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
   // widget tests without packs never touch the audio plugin.
   SoundPlayer? _player;
 
+  // The `narrate` flow (docs/telemetry.md): counts only, nothing of the tale.
+  TelemetryFlow? _flow;
+  bool _told = false; // "Konec" reached: one success per tale, not per tap
+  int _beatReached = 1;
+  int _hintTaps = 0;
+  int _soundTaps = 0;
+  bool _situationTyped = false;
+
+  Map<String, Object> _flowProps() => {'beat': _beatReached, 'hints': _hintTaps.clamp(0, 1000), 'sounds': _soundTaps.clamp(0, 10000)};
+
+  void _hintShown(String source) {
+    _hintTaps++;
+    Telemetry.feature('hint');
+    Telemetry.track('hint_show', {'beat': _beat.name, 'source': source});
+  }
+
   static const _beats = StoryBeat.values;
 
   StoryBeat get _beat => _beats[_index];
@@ -84,6 +103,12 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
   void initState() {
     super.initState();
     _loadHints();
+    final draft = ref.read(storyDraftProvider);
+    if (draft.isComplete) {
+      // Same test as packOsnova in build: did the osnova come from a pack?
+      final pack = ref.read(ragStoreProvider).value != null && _packIds(draft).isNotEmpty;
+      _flow = Telemetry.flow('narrate', {'source': pack ? 'pack' : 'curated'}, _flowProps);
+    }
   }
 
   /// The beat's own motif — what its illustration and default query are about.
@@ -120,7 +145,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
   void _loadHints() {
     _scene = null;
     _sceneDone = false;
-    _hints = hintsFor(_beat, ref.read(storyDraftProvider).characters, deviceL10n);
+    _hints = hintsFor(_beat, ref.read(storyDraftProvider).characters, lang: ref.read(appLangProvider));
     _shown = 0;
     _ragHints = null;
     _ragError = null;
@@ -129,6 +154,8 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
 
   @override
   void dispose() {
+    // Left the prompter without "Konec" (the flow ends ok in _finish).
+    if (_flow?.ended == false) _flow!.end('cancel', _flowProps());
     _situation.dispose();
     _player?.dispose();
     super.dispose();
@@ -155,6 +182,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
 
   Future<void> _nudgeRag(RagStore store, StoryDraft d) async {
     if (_ragHints != null) {
+      _hintShown('pack');
       setState(() => _shown++);
       return;
     }
@@ -165,13 +193,11 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
     });
     try {
       final embedder = await ref.read(embedderProvider.future);
-      if (embedder == null) {
-        if (mounted) setState(() => _ragError = context.l10n.ragNoModel);
-        return;
-      }
+      if (embedder == null) throw StateError(l10nFor(ref.read(appLangProvider)).narrNoEmbedder);
       final q = quantizeInt8(await embedder.embed(_query(d), E5Prefix.query));
       final hits = store.hints(phases: _phasesFor[_beat]!, motifIds: _packIds(d), query: q, k: 8);
       if (!mounted) return;
+      _hintShown(hits.isEmpty ? 'fallback' : 'pack');
       setState(() {
         _ragHints = hits;
         _shown = hits.isEmpty ? 0 : 1;
@@ -179,26 +205,31 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
           // Nothing retrieved (the pipeline hasn't reached these motifs
           // yet): the templates are still better than an empty screen.
           _ragFallback = true;
-          _ragError = context.l10n.ragFallback;
+          _ragError = l10nFor(ref.read(appLangProvider)).narrGenericFallback;
           _shown = 1;
         }
       });
     } catch (e) {
+      Telemetry.errorShown('hint');
       if (mounted) setState(() => _ragError = '$e');
     } finally {
       if (mounted) setState(() => _ragBusy = false);
     }
   }
 
-  void _nudge() => setState(() {
-        if (_shown < _hints.length) _shown++;
-      });
+  void _nudge() {
+    if (_shown < _hints.length) _hintShown(_ragFallback ? 'fallback' : 'template');
+    setState(() {
+      if (_shown < _hints.length) _shown++;
+    });
+  }
 
   void _go(int delta) {
     setState(() {
       _index = (_index + delta).clamp(0, _beats.length - 1);
       _loadHints();
     });
+    if (_index + 1 > _beatReached) _beatReached = _index + 1;
     // A playing background loop follows the story into the next beat's
     // setting and mood (the problem beat turns tense).
     final player = _player, store = ref.read(ragStoreProvider).value;
@@ -229,12 +260,12 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(context.l10n.narrationGone, textAlign: TextAlign.center, style: context.kid(KidRole.body)),
+                Text(context.l10n.narrNotComposed, textAlign: TextAlign.center, style: context.kid(KidRole.body)),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => context.go('/globe'),
                   style: FilledButton.styleFrom(backgroundColor: const Color(0xFF3E2723)),
-                  child: Text(context.l10n.narrationNew),
+                  child: Text(context.l10n.narrComposeNew),
                 ),
               ],
             ),
@@ -253,7 +284,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
       });
       _sceneFor = _index;
     }
-    final outline = packOsnova && _index > 0 ? composeOutline(store, draft, context.l10n) : null;
+    final outline = packOsnova && _index > 0 ? composeOutline(store, draft, hero: context.l10n.outlineHero) : null;
     final sounds = packOsnova ? pickSounds(store, draft, _beat) : const SoundboardPick();
     if (packOsnova && _player == null && (sounds.music != null || sounds.effects.isNotEmpty)) _player = SoundPlayer(store);
     final bridge = outline == null ? null : outline[_index].bridge;
@@ -271,7 +302,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF3E2723),
-        title: StoryTitle(context.l10n.narrationTitle(_index + 1, _beats.length)),
+        title: StoryTitle(context.l10n.narrTitle(_index + 1, _beats.length)),
       ),
       body: SafeArea(
         child: Column(
@@ -282,7 +313,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                 children: [
                   if (bridge != null) ...[
-                    Text(context.l10n.narrationBridge(bridge), style: context.kid(KidRole.body, size: 16, color: StoryInk.soft, fontStyle: FontStyle.italic)),
+                    Text(context.l10n.narrBridge(bridge), style: context.kid(KidRole.body, size: 16, color: StoryInk.soft, fontStyle: FontStyle.italic)),
                     const SizedBox(height: 10),
                   ],
                   StoryTitle(_beat.title(context.l10n), maxLines: 2),
@@ -298,13 +329,18 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                       minLines: 1,
                       maxLines: 3,
                       onChanged: (_) => setState(() {
+                        // Only that the field was used, never what is in it.
+                        if (!_situationTyped) {
+                          _situationTyped = true;
+                          Telemetry.feature('situation');
+                        }
                         _ragHints = null; // new situation → retrieve again on the next tap
                         _ragFallback = false;
                         _ragError = null;
                         _shown = 0;
                       }),
                       decoration: InputDecoration(
-                        labelText: context.l10n.narrationSituation,
+                        labelText: context.l10n.narrWhatsHappening,
                         border: const OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -314,7 +350,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                   if (_ragError != null) Text(_ragError!, style: context.kid(KidRole.body, size: 15, color: _ragFallback ? StoryInk.soft : const Color(0xFFB71C1C))),
                   if (_shown > 0 && shownCount > 0) ...[
                     Text(
-                      context.l10n.narrationHintNote,
+                      context.l10n.narrHintNote,
                       style: context.kid(KidRole.body, size: 14, color: StoryInk.soft, fontStyle: FontStyle.italic),
                     ),
                     const SizedBox(height: 8),
@@ -322,7 +358,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                       for (final h in _ragHints!.take(_shown))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: _HintCard(text: h.text, score: ragDebug ? h.score.toStringAsFixed(2) : null, meta: ragDebug ? '${h.motifId == null ? context.l10n.ragHintGeneral : context.l10n.ragHintMotif} · ${h.phase}' : null),
+                          child: _HintCard(text: h.text, score: ragDebug ? h.score.toStringAsFixed(2) : null, meta: ragDebug ? '${h.motifId == null ? context.l10n.narrHintGeneric : context.l10n.narrHintMotif} · ${h.phase}' : null),
                         )
                     else
                       for (final hint in _hints.take(_shown))
@@ -333,7 +369,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                   ],
                   if (_player != null && (sounds.music != null || sounds.effects.isNotEmpty)) ...[
                     const SizedBox(height: 8),
-                    Text(context.l10n.narrationSoundsNote, style: context.kid(KidRole.body, size: 14, color: StoryInk.soft, fontStyle: FontStyle.italic)),
+                    Text(context.l10n.narrSoundsNote, style: context.kid(KidRole.body, size: 14, color: StoryInk.soft, fontStyle: FontStyle.italic)),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
@@ -342,9 +378,11 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                         if (sounds.music != null)
                           FilterChip(
                             avatar: const Icon(Icons.music_note, size: 16),
-                            label: Text('${sounds.music!.label} · ${sounds.music!.mood == 'tense' ? context.l10n.moodTense : context.l10n.moodCalm}'),
+                            label: Text('${sounds.music!.label} · ${sounds.music!.mood == 'tense' ? context.l10n.narrMoodTense : context.l10n.narrMoodCalm}'),
                             selected: _player!.playingBed == sounds.music!.id,
                             onSelected: (_) async {
+                              _soundTaps++;
+                              Telemetry.feature('music');
                               await _player!.toggleBed(sounds.music!);
                               if (mounted) setState(() {});
                             },
@@ -353,7 +391,11 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                           ActionChip(
                             avatar: Icon(s.kind == 'creature' ? Icons.pets : Icons.auto_awesome, size: 16),
                             label: Text(s.label),
-                            onPressed: () => _player!.playEffect(s),
+                            onPressed: () {
+                              _soundTaps++;
+                              Telemetry.feature('sound_effect');
+                              _player!.playEffect(s);
+                            },
                           ),
                       ],
                     ),
@@ -368,7 +410,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                       child: AspectRatio(aspectRatio: 16 / 10, child: art.image()),
                     ),
                     const SizedBox(height: 4),
-                    Text(art.captionText(context.l10n), style: context.kid(KidRole.body, size: 13, color: StoryInk.soft)),
+                    Text(art.caption(context.l10n), style: context.kid(KidRole.body, size: 13, color: StoryInk.soft)),
                     const SizedBox(height: 12),
                   ],
                 ],
@@ -385,7 +427,7 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                       key: narrationHintKey,
                       onPressed: canNudge ? (rag ? () => _nudgeRag(store, draft) : _nudge) : null,
                       icon: _ragBusy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.lightbulb_outline, size: 18),
-                      label: Text(_ragBusy ? context.l10n.narrationSearching : (_shown == 0 ? context.l10n.narrationHint : context.l10n.narrationMoreHint)),
+                      label: Text(_ragBusy ? context.l10n.narrSearching : (_shown == 0 ? context.l10n.narrHint : context.l10n.narrAnother)),
                       style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF3E2723), side: const BorderSide(color: Color(0x333E2723))),
                     ),
                   ),
@@ -394,14 +436,14 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
                     children: [
                       TextButton(
                         onPressed: _index == 0 ? null : () => _go(-1),
-                        child: Text(context.l10n.narrationBack),
+                        child: Text(context.l10n.back),
                       ),
                       const Spacer(),
                       FilledButton(
                         key: narrationNextKey,
                         onPressed: last ? () => _finish(context) : () => _go(1),
                         style: FilledButton.styleFrom(backgroundColor: const Color(0xFF3E2723)),
-                        child: Text(last ? context.l10n.narrationEnd : context.l10n.narrationNext),
+                        child: Text(last ? context.l10n.narrEnd : context.l10n.narrNext),
                       ),
                     ],
                   ),
@@ -415,15 +457,26 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
   }
 
   void _finish(BuildContext context) {
+    // The tale was told to the end: the app's first real use (activation).
+    if (_flow?.ended == false) {
+      _flow!.end('ok', _flowProps());
+      Telemetry.activation();
+    }
+    if (!_told) {
+      _told = true;
+      storyFinished();
+    }
+    // The review prompt (ol1n_liveops) only once "Dobrou noc" was seen and
+    // closed; the package decides whether the native dialog shows at all.
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFFFFFBF2),
-        title: BubbleText(context.l10n.narrationGoodnight, role: KidRole.titleItalic, size: 32, palette: KidPalette.lavender, align: TextAlign.start),
+        title: BubbleText(context.l10n.narrGoodNight, role: KidRole.titleItalic, size: 32, palette: KidPalette.lavender, align: TextAlign.start),
         // Honest about the two things §1.2 promises and this doesn't do:
         // the closing illustration and saving into Knihovna.
         content: Text(
-          context.l10n.narrationEndNote,
+          context.l10n.narrGoodNightBody,
           style: context.kid(KidRole.body),
         ),
         actions: [
@@ -433,11 +486,11 @@ class _NarrationScreenState extends ConsumerState<NarrationScreen> {
               ref.read(storyDraftProvider.notifier).reset();
               context.go('/globe');
             },
-            child: Text(context.l10n.narrationClose),
+            child: Text(context.l10n.close),
           ),
         ],
       ),
-    );
+    ).then((_) => storyFinishedMoment());
   }
 }
 
@@ -458,17 +511,17 @@ const ragDebug = bool.fromEnvironment('STORYTELLER_RAG_DEBUG');
 /// [card] is null only when that motif has no art at all: a pack motif
 /// render-motifs hasn't drawn yet (and, for the first beat, no character
 /// drawn either). The beat then shows its text alone, as before.
-enum CaptionKind { exact, similar, card }
-
 @immutable
 class NarrationArt {
-  const NarrationArt._({this.bytes, this.asset, required this.kind, this.score, required this.isScene});
+  const NarrationArt._({this.bytes, this.asset, required this.caption, required this.isScene});
+
+  /// The line under the picture, in the app's language.
+  final String Function(AppLocalizations l) caption;
 
   factory NarrationArt.scene(ScenePick s) => NarrationArt._(
         bytes: s.jpeg,
         isScene: true,
-        kind: s.exact ? CaptionKind.exact : CaptionKind.similar,
-        score: ragDebug ? s.score.toStringAsFixed(2) : null,
+        caption: (l) => s.exact ? l.artExact : '${l.artSimilar}${ragDebug ? ' ${s.score.toStringAsFixed(2)}' : ''}',
       );
 
   static NarrationArt? card(StoryBeat beat, StoryDraft d) {
@@ -478,22 +531,14 @@ class NarrationArt {
       if (motif != null) (motif.imageBytes, motif.imagePath),
     ];
     for (final (bytes, asset) in candidates) {
-      if (bytes != null || asset != null) return NarrationArt._(bytes: bytes, asset: bytes == null ? asset : null, isScene: false, kind: CaptionKind.card);
+      if (bytes != null || asset != null) return NarrationArt._(bytes: bytes, asset: bytes == null ? asset : null, isScene: false, caption: (l) => l.artCard);
     }
     return null;
   }
 
   final Uint8List? bytes;
   final String? asset;
-  final CaptionKind kind;
-  final String? score; // similarity, in debug builds only
   final bool isScene;
-
-  String captionText(AppLocalizations l) => switch (kind) {
-        CaptionKind.exact => l.captionExact,
-        CaptionKind.similar => score == null ? l.captionSimilar : '${l.captionSimilar} $score',
-        CaptionKind.card => l.captionCard,
-      };
 
   Widget image() => bytes != null
       ? Image.memory(bytes!, fit: BoxFit.cover, gaplessPlayback: true)
@@ -544,7 +589,7 @@ class _BeatAnchor extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           itemCount: draft.characters.length,
           separatorBuilder: (context, i) => const SizedBox(width: 10),
-          itemBuilder: (context, i) => _Tile.cast(context.l10n, draft.characters[i]),
+          itemBuilder: (context, i) => _Tile.cast(draft.characters[i]),
         ),
       );
     }
@@ -555,18 +600,18 @@ class _BeatAnchor extends StatelessWidget {
       StoryBeat.cast => null,
     };
     if (motif == null) return const SizedBox.shrink();
-    return _Tile.motif(context.l10n, motif);
+    return _Tile.motif(motif);
   }
 }
 
 class _Tile extends StatelessWidget {
   const _Tile._({required this.label, required this.emoji, required this.gradient, required this.imagePath, required this.wide, this.imageBytes});
 
-  factory _Tile.cast(AppLocalizations l, CastMember c) =>
-      _Tile._(label: castLabel(l, c), emoji: c.emoji, gradient: c.gradient, imagePath: c.imagePath, wide: false, imageBytes: c.imageBytes);
+  factory _Tile.cast(CastMember c) =>
+      _Tile._(label: c.label, emoji: c.emoji, gradient: c.gradient, imagePath: c.imagePath, wide: false, imageBytes: c.imageBytes);
 
-  factory _Tile.motif(AppLocalizations l, Motif m) =>
-      _Tile._(label: motifLabel(l, m), emoji: m.emoji, gradient: m.gradient, imagePath: m.imagePath, wide: true, imageBytes: m.imageBytes);
+  factory _Tile.motif(Motif m) =>
+      _Tile._(label: m.label, emoji: m.emoji, gradient: m.gradient, imagePath: m.imagePath, wide: true, imageBytes: m.imageBytes);
 
   final String label;
   final String emoji;

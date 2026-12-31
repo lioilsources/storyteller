@@ -1,3 +1,4 @@
+import java.nio.file.FileSystems
 import java.util.Properties
 
 plugins {
@@ -80,8 +81,22 @@ android {
 // the rag_assets pack at the same paths. Same list as in rag_assets.
 val ragAssetFiles = listOf("e5_small_int8emb.onnx", "e5_tokenizer.json", "packs/*.db")
 val playAssetPack = gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("bundle") && it.endsWith("Release") }
-tasks.withType<Copy>().matching { it.name == "copyFlutterAssetsRelease" }.configureEach {
-    if (playAssetPack) ragAssetFiles.forEach { exclude("**/assets/rag/$it") }
+// Since Flutter 3.50 copyFlutterAssetsRelease is no longer a Copy task (it
+// syncs AGP's merged assets plus flutter_assets/ into its output), so the files
+// are removed from that output after it runs. Left in, bundletool fails with
+// "Both modules 'base' and 'rag_assets' contain asset entry …".
+tasks.matching { it.name == "copyFlutterAssetsRelease" }.configureEach {
+    if (playAssetPack) {
+        val globs = ragAssetFiles.map { FileSystems.getDefault().getPathMatcher("glob:$it") }
+        doLast {
+            outputs.files.forEach { out ->
+                val rag = out.resolve("flutter_assets/assets/rag")
+                rag.walkTopDown()
+                    .filter { f -> f.isFile && globs.any { g -> g.matches(rag.toPath().relativize(f.toPath())) } }
+                    .forEach { f -> check(f.delete()) { "cannot remove $f from the base module" } }
+            }
+        }
+    }
 }
 
 kotlin {

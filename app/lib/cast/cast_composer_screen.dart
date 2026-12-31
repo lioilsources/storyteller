@@ -2,12 +2,13 @@ import 'package:cute_kid_fonts/cute_kid_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/l10n.dart';
 import '../story/story_draft.dart';
+import '../telemetry/compose_telemetry.dart';
 import '../theme/kid_text.dart';
 import 'cast_controller.dart';
-import 'cast_member.dart' show castLabel;
 
 /// Prototype of STORYTELLER_PLAN.md §1.1a: reroll one card, reroll all,
 /// add/remove cast members (1–6). All "art" is a placeholder gradient +
@@ -35,7 +36,7 @@ class CastComposerScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: Text(
-                context.l10n.castHint,
+                context.l10n.castCaption,
                 style: context.kid(KidRole.body, size: 15, color: StoryInk.soft),
               ),
             ),
@@ -52,19 +53,33 @@ class CastComposerScreen extends ConsumerWidget {
                         key: ValueKey(slot.slotKey),
                         slot: slot,
                         canRemove: controller.canRemove,
-                        onTap: () => controller.rerollOne(slot.slotKey),
-                        onRemove: () => controller.removeSlot(slot.slotKey),
+                        onTap: () {
+                          Telemetry.feature('cast_reroll');
+                          controller.rerollOne(slot.slotKey);
+                        },
+                        onRemove: () {
+                          Telemetry.feature('cast_resize');
+                          controller.removeSlot(slot.slotKey);
+                        },
                       ),
-                    if (controller.canAdd) _AddCard(onTap: controller.addSlot),
+                    if (controller.canAdd)
+                      _AddCard(onTap: () {
+                        Telemetry.feature('cast_resize');
+                        controller.addSlot();
+                      }),
                   ],
                 ),
               ),
             ),
             _BottomBar(
               count: slots.length,
-              onShuffleAll: controller.rerollAll,
+              onShuffleAll: () {
+                Telemetry.feature('cast_reroll');
+                controller.rerollAll();
+              },
               onContinue: () {
                 ref.read(storyDraftProvider.notifier).setCharacters(slots.map((s) => s.member).toList());
+                ComposeTelemetry.reached('task', cast: slots.length);
                 context.go('/task');
               },
             ),
@@ -140,7 +155,7 @@ class _CastCard extends StatelessWidget {
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black54]),
                             ),
-                            child: StoryCardLabel(castLabel(context.l10n, slot.member)),
+                            child: StoryCardLabel(slot.member.label),
                           ),
                         ),
                       ],
@@ -273,7 +288,7 @@ class _BottomBar extends StatelessWidget {
         children: [
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: '${context.l10n.castCount} ', style: context.kid(KidRole.dialog, size: 17)),
+              TextSpan(text: context.l10n.castCount, style: context.kid(KidRole.dialog, size: 17)),
               TextSpan(text: '$count/$maxCastSize', style: context.kid(KidRole.number, size: 20)),
             ]),
           ),
@@ -290,7 +305,7 @@ class _BottomBar extends StatelessWidget {
               FilledButton(
                 onPressed: onContinue,
                 style: FilledButton.styleFrom(backgroundColor: const Color(0xFF3E2723)),
-                child: Text(context.l10n.castContinue),
+                child: Text(context.l10n.next),
               ),
             ],
           ),
