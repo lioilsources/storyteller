@@ -9,6 +9,16 @@ z 15 regionů), 181 zvuků, bez nákupů v aplikaci, rozhraní i obsah jen česk
 Až se cokoli z toho změní, změň to i tady — texty v obchodě se kontrolují
 proti skutečnému stavu aplikace.
 
+Od lokalizace do 44 jazyků (listopad 2026) má rozhraní appky 44 jazyků a
+store texty pro všechny jsou v `store/fastlane/metadata/{ios,android}/<locale>/`
+(název, podtitul, klíčová slova, promo text, popis, release notes). Pohádky a
+nápovědy jsou česky, anglicky, německy, portugalsky, španělsky a francouzsky,
+v ostatních jazycích anglicky (slovensky česky); popis v každém jazyce to na
+konci říká. Texty v tomto souboru (cs a en-US) jsou dál zdrojem pro přihlášenou
+kontrolu v App Store Connect; ostatní jazyky se nahrávají ručně, repo nemá
+workflow pro deliver/supply. Popisy v nich říkají, že appka sbírá jen anonymní
+statistiky používání (viz `privacy_answers.md`), ne že nesleduje nic.
+
 ## Před odesláním vyřešit
 
 - [ ] **Název záznamu** v App Store Connect je dnes „BedTimeDaddy“, na ploše

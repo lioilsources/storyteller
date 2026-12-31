@@ -17,24 +17,57 @@ import 'package:storyteller/narrate/beat.dart';
 import 'package:storyteller/rag/rag_store.dart';
 
 void main() {
-  test('every ARB has the same keys as the Czech template', () {
-    Set<String> keys(String f) => {for (final k in (jsonDecode(File('lib/l10n/$f').readAsStringSync()) as Map).keys) if (!(k as String).startsWith('@')) k};
-    expect(keys('app_en.arb'), keys('app_cs.arb'));
-    for (final l in ['de', 'pt', 'es', 'fr']) {
-      expect(keys('app_$l.arb'), keys('app_cs.arb'), reason: l);
+  test('every ARB has the same keys and placeholders as the Czech template', () {
+    Map<String, dynamic> arb(String l) => jsonDecode(File('lib/l10n/app_$l.arb').readAsStringSync()) as Map<String, dynamic>;
+    Set<String> keys(Map<String, dynamic> m) => {for (final k in m.keys) if (!k.startsWith('@')) k};
+    final cs = arb('cs');
+    expect(supportedLangs.toSet().length, supportedLangs.length);
+    for (final l in supportedLangs) {
+      final t = arb(l);
+      expect(keys(t), keys(cs), reason: l);
+      expect(t['@@locale'] ?? l, l, reason: l);
+      for (final k in keys(cs)) {
+        final declared = ((cs['@$k'] as Map?)?['placeholders'] as Map?)?.keys ?? const [];
+        for (final p in declared) {
+          expect(t[k] as String, contains('{$p'), reason: '$l $k misses {$p}');
+        }
+      }
     }
   });
 
-  test('Czech and Slovak devices get Czech, German German, everything else English', () {
+  test('the device language picks its own UI language, everything unknown English', () {
     expect(resolveLang(const [Locale('cs', 'CZ')]), 'cs');
-    expect(resolveLang(const [Locale('sk')]), 'cs');
+    expect(resolveLang(const [Locale('sk')]), 'sk');
     expect(resolveLang(const [Locale('de', 'AT'), Locale('en', 'GB')]), 'de');
-    expect(resolveLang(const [Locale('it'), Locale('de', 'CH')]), 'de');
+    expect(resolveLang(const [Locale('it'), Locale('de', 'CH')]), 'it');
     expect(resolveLang(const [Locale('pt', 'BR')]), 'pt');
     expect(resolveLang(const [Locale('pt', 'PT')]), 'pt');
     expect(resolveLang(const [Locale('es', 'MX')]), 'es');
     expect(resolveLang(const [Locale('fr', 'CA')]), 'fr');
-    expect(resolveLang(const [Locale('ja')]), 'en');
+    expect(resolveLang(const [Locale('ja')]), 'ja');
+    expect(resolveLang(const [Locale('no', 'NO')]), 'nb');
+    expect(resolveLang(const [Locale('iw')]), 'he');
+    expect(resolveLang(const [Locale('zh', 'CN')]), 'zh');
+    expect(resolveLang(const [Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'TW')]), 'zh');
+    expect(resolveLang(const [Locale('zh', 'TW')]), 'zh_Hant');
+    expect(resolveLang(const [Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')]), 'zh_Hant');
+    expect(resolveLang(const [Locale('sw')]), 'en');
+    expect(resolveLang(const [Locale('sw'), Locale('ru')]), 'ru');
+  });
+
+  test('every language has a lookup and its plural categories work', () {
+    for (final l in supportedLangs) {
+      final t = l10nFor(l);
+      expect(t.back, isNotEmpty, reason: l);
+      expect(t.decimalSeparator, anyOf(',', '.'), reason: l);
+      expect(t.talesTotal(1), isNotEmpty, reason: l);
+      expect(t.talesTotal(5), contains('5'), reason: l);
+    }
+    expect(l10nFor('ru').talesTotal(2), '2 сказки');
+    expect(l10nFor('ru').talesTotal(5), '5 сказок');
+    expect(l10nFor('pl').talesTotal(5), '5 bajek');
+    expect(l10nFor('zh_Hant').localeName, 'zh_Hant');
+    expect(l10nFor('zh').localeName, 'zh');
   });
 
   test('English plurals', () {
@@ -149,6 +182,8 @@ void main() {
     // a language without its own tales yet reads English ones, not Czech
     expect(RagStore.contentLangOf(['assets/rag/packs/core.cs.db', 'assets/rag/packs/core.en.db'], 'pt'), 'en');
     expect(RagStore.contentLangOf(['assets/rag/packs/core.cs.db'], 'pt'), 'cs');
+    // Slovak readers follow Czech better than English
+    expect(RagStore.contentLangOf(['assets/rag/packs/core.cs.db', 'assets/rag/packs/core.en.db'], 'sk'), 'cs');
   });
 
   test('sound labels: content language, else English, else Czech — per row', () {

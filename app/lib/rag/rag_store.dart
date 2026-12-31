@@ -136,7 +136,8 @@ class RagStore {
   /// Czech), else Czech, which every build has.
   static String contentLangOf(Iterable<String> assets, String lang) {
     bool has(String l) => assets.any((a) => a.endsWith('/core.$l.db') || a == 'core.$l.db');
-    return has(lang) ? lang : has('en') ? 'en' : 'cs';
+    // Slovak readers understand Czech better than English
+    return has(lang) ? lang : lang == 'sk' && has('cs') ? 'cs' : has('en') ? 'en' : 'cs';
   }
 
   /// `core.cs.db`, `region.CZSK.cs.free.db`, `region.CZSK.cs.p1.db` … — the

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/lang.dart';
 import '../packs/pack_providers.dart';
 import '../rag/rag_providers.dart';
+import 'country_names_cldr.dart';
 import 'country_names_cs.dart';
 import 'country_names_de.dart';
 import 'country_names_es.dart';
@@ -27,8 +28,12 @@ class Country {
   final String lang;
 
   /// „z Česka“, „aus der Schweiz“ — for "Vyprávět … →". A country the
-  /// table doesn't know keeps its name undeclined. English needs no table.
-  String get from => lang == 'en' ? (_enThe.contains(iso) ? 'from the $name' : 'from $name') : _countryNames[lang]?[iso]?.$2 ?? '${_fromWord[lang] ?? 'from'} $name';
+  /// table doesn't know keeps its name undeclined. English needs no table;
+  /// the other languages (CLDR names, `country_names_cldr.dart`) have no
+  /// declension, so the bare name follows the translated "Tell a story …".
+  String get from => lang == 'en'
+      ? (_enThe.contains(iso) ? 'from the $name' : 'from $name')
+      : _countryNames[lang]?[iso]?.$2 ?? (_fromWord.containsKey(lang) ? '${_fromWord[lang]} $name' : name);
   final double lat;
   final double lon;
 
@@ -61,7 +66,7 @@ class Country {
   factory Country.fromJson(Map<String, dynamic> j, {String lang = 'cs'}) => Country(
         iso: j['i'] as String,
         // Natural Earth's names are English, a few of them abbreviated
-        name: _countryNames[lang]?[j['i']]?.$1 ?? _neFull[j['n']] ?? j['n'] as String,
+        name: _countryNames[lang]?[j['i']]?.$1 ?? (lang == 'en' ? null : countryNamesCldr[j['i']]?[lang]) ?? _neFull[j['n']] ?? j['n'] as String,
         lang: lang,
         lat: (j['a'] as num).toDouble(),
         lon: (j['o'] as num).toDouble(),
