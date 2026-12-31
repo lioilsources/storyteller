@@ -194,7 +194,7 @@ Language: Czech.
 |---|---|
 | Sign-in required | No |
 | Demo account | Not applicable — no accounts exist |
-| Contact | Oldřich Vorechovský · oldrich.vorechovsky.jr@gmail.com |
+| Contact | Oldřich Vorechovský · business@olin.now |
 
 Poznámky pro recenzenta (anglicky):
 

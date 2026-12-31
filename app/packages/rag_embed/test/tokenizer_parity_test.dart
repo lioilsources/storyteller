@@ -8,8 +8,7 @@ import 'dart:io';
 import 'package:rag_embed/rag_embed.dart';
 import 'package:test/test.dart';
 
-final _tokenizerJson = Platform.environment['E5_TOKENIZER_JSON'] ??
-    '/Volumes/YOTTA/Ai/models/storyteller/e5-small/tokenizer.json';
+final _tokenizerJson = Platform.environment['E5_TOKENIZER_JSON'] ?? '';
 
 void main() {
   final skip = File(_tokenizerJson).existsSync()

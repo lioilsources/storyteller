@@ -47,7 +47,7 @@ Produkt se zakládá, až je díl **postavený a zmrazený** v
 ```sh
 cd rag
 .venv/bin/python -m rag.store_products                     # → store/iap_products.csv
-export ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=/Volumes/YOTTA/Dev/Distribution/Apple/_Keys/AuthKey_….p8
+export ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=../Distribution/Apple/_Keys/AuthKey_….p8
 .venv/bin/python -m rag.store_products --asc               # co v App Store Connect chybí (jen čte)
 .venv/bin/python -m rag.store_products --asc --apply      # 0,99 USD
 ```
