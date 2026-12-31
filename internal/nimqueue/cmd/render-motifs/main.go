@@ -102,7 +102,7 @@ func seed(kind, id string) int64 {
 }
 
 func main() {
-	url := flag.String("url", "http://192.168.88.66:8091", "gen-queue base URL (Spark LAN)")
+	url := flag.String("url", nimqueue.DefaultURL(), "gen-queue base URL (Spark LAN); default from SPARK_HOST")
 	in := flag.String("in", "rag/data/motif_cards.json", "JSON array of {id, text_en}")
 	out := flag.String("out", "rag/data/motif_images", "output dir, one <id>.jpg per motif")
 	conc := flag.Int("concurrency", 2, "parallel jobs; gen-queue serialises on the one GPU anyway")

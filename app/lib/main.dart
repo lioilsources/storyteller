@@ -148,7 +148,7 @@ class _StorytellerAppState extends State<StorytellerApp> {
   Widget build(BuildContext context) {
     return Consumer(builder: (context, ref, _) => MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle, // přepínač aplikací na Androidu
-      locale: Locale(ref.watch(appLangProvider)),
+      locale: localeOfLang(ref.watch(appLangProvider)),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,

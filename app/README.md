@@ -274,3 +274,20 @@ flutter pub get
 flutter test --exclude-tags screenshots   # 39 tests, no device needed
 flutter run                                # needs a connected device or simulator
 ```
+
+## Languages
+
+The UI is localized into 44 languages (`supportedLangs` in `lib/l10n/lang.dart`)
+with Flutter gen-l10n: `lib/l10n/app_cs.arb` is the template (Czech, with the `@`
+metadata), the other 43 sit next to it (`zh` is Simplified, `zh_Hant` Traditional;
+Portuguese is one, Brazilian, also for pt-PT). The generated `lib/l10n/gen/` is
+committed: run `flutter gen-l10n` after changing an ARB. `resolveLang` maps the
+device locales to the app language (`no` to `nb`, `iw` to `he`, unknown to English);
+`context.l10n` / `l10nFor(lang)` give the strings; tests pin Czech through
+`test/flutter_test_config.dart`.
+
+Only cs, en, de, pt, es and fr have hand-written content tables next to the UI:
+curated card labels (`curated_*.dart`), hint prompts (`narrate/beat.dart`),
+declined country names (`globe/country_names_*.dart`) and tale packs. Every other
+language gets the UI, country names from CLDR (`globe/country_names_cldr.dart`,
+generated) and English content (Czech for Slovak): `RagStore.contentLangOf`.

@@ -1,7 +1,7 @@
 # Releasing
 
 Test builds go out through the shared CI/CD template in
-**`/Volumes/YOTTA/Dev/Distribution`** — that repo is the source of truth, not
+**`../Distribution`** — that repo is the source of truth, not
 this file. iOS → TestFlight, Android → Firebase App Distribution, both driven by
 a `v*` tag.
 
@@ -25,7 +25,7 @@ state:
 | `ci.yml` | 4 | **Working since 2026-09-26.** The first three failed: `flutter analyze` walks `app/packages/*` but `flutter pub get` in `app/` does not resolve them, and the golden screenshot tests compare pixels against a developer Mac. |
 | `release-android.yml` | 2 | **Failing.** See below. |
 
-The repo is `lioilsources/storyteller` (private), remote `origin`, default branch
+The repo is `lioilsources/storyteller` (public), remote `origin`, default branch
 `master`. All 15 secrets `setup-gh-secrets.sh` sets are in place (2026-09-25
 12:01).
 
@@ -69,7 +69,7 @@ CI substitutes. `flutter run` and `flutter build apk --debug` are unaffected
 | iOS bundle id | `com.ol1n.storyteller` |
 | Android `applicationId` | `com.ol1n.storyteller` |
 | Android `namespace` | `com.lioilsources.storyteller` (unchanged — see below) |
-| Apple Team ID | `P82HWPG7FN` (already in `project.pbxproj`) |
+| Apple Team ID | the `IOS_TEAM_ID` secret; locally `app/ios/Flutter/Team.xcconfig` (copy the `.example`) |
 | Distribution folder key | `Storyteller` |
 | Repo (planned) | `lioilsources/storyteller` |
 | Flutter | 3.44.4 / Dart 3.12.2 |
@@ -86,7 +86,7 @@ and Firebase see — follows the convention.
 ## Step 0 — create the remote (nothing below works without it)
 
 ```sh
-cd /Volumes/YOTTA/Dev/storyteller
+# in the repo root
 gh repo create lioilsources/storyteller --private --source=. --remote=origin
 # or, if the repo already exists on GitHub:
 # git remote add origin git@github.com:lioilsources/storyteller.git
@@ -105,7 +105,7 @@ What this app needs, with its own values:
 Store distribution provisioning profile for it. Save the download to:
 
 ```
-/Volumes/YOTTA/Dev/Distribution/Apple/Storyteller/<anything>.mobileprovision
+../Distribution/Apple/Storyteller/<anything>.mobileprovision
 ```
 
 `setup-gh-secrets.sh` reads it from exactly that path. The iOS distribution
@@ -121,7 +121,7 @@ Bundle ID"* even though build and signing succeeded.
 hand**; Play refuses API/CI uploads until one manual release exists.
 
 ```sh
-cd /Volumes/YOTTA/Dev/storyteller/app && flutter build appbundle --release
+cd app && flutter build appbundle --release
 ```
 
 That local build is unsigned-for-upload until a keystore exists (step 2 creates
@@ -146,8 +146,8 @@ missing group is an HTTP 400 at upload time.
 `align-project.sh` **is already done** — it was run for this repo with:
 
 ```sh
-/Volumes/YOTTA/Dev/Distribution/scripts/align-project.sh \
-  --target /Volumes/YOTTA/Dev/storyteller \
+../Distribution/scripts/align-project.sh \
+  --target . \
   --app-dir app \
   --app-name Storyteller \
   --bundle-id com.ol1n.storyteller \
@@ -162,7 +162,7 @@ Then the secrets, which is the only step left that touches credentials:
 
 ```sh
 export BW_SESSION=$(bw unlock --raw)          # export, not just set
-/Volumes/YOTTA/Dev/Distribution/scripts/setup-gh-secrets.sh \
+../Distribution/scripts/setup-gh-secrets.sh \
   --repo lioilsources/storyteller \
   --app Storyteller \
   --bundle-id com.ol1n.storyteller
@@ -185,13 +185,13 @@ Set by `setup-gh-secrets.sh`; these are the exact names, read out of the script.
 
 | Secret | Read by | Source |
 |---|---|---|
-| `IOS_P12_BASE64` | release-ios | Bitwarden note `CI / IOS_P12_BASE64` (shared) |
-| `IOS_P12_PASSWORD` | release-ios | Bitwarden `CI / IOS_P12_PASSWORD` |
-| `IOS_KEYCHAIN_PASSWORD` | release-ios | Bitwarden `CI / IOS_KEYCHAIN_PASSWORD` |
-| `IOS_TEAM_ID` | release-ios | Bitwarden `CI / IOS_TEAM_ID` |
+| `IOS_P12_BASE64` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) (shared) |
+| `IOS_P12_PASSWORD` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
+| `IOS_KEYCHAIN_PASSWORD` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
+| `IOS_TEAM_ID` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
 | `IOS_PROVISION_PROFILE_BASE64` | release-ios | `Apple/Storyteller/*.mobileprovision` |
-| `APP_STORE_CONNECT_API_KEY_ID` | release-ios | Bitwarden `CI / ASC_API_KEY_ID` |
-| `APP_STORE_CONNECT_API_ISSUER_ID` | release-ios | Bitwarden `CI / ASC_API_ISSUER_ID`, with a hardcoded fallback in the script |
+| `APP_STORE_CONNECT_API_KEY_ID` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`) |
+| `APP_STORE_CONNECT_API_ISSUER_ID` | release-ios | Bitwarden (see `Distribution/scripts/setup-gh-secrets.sh`), with a hardcoded fallback in the script |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | release-ios | base64 of `Apple/_Keys/AuthKey_*.p8` |
 | `ANDROID_KEYSTORE_BASE64` | release-android | `Android/Storyteller/upload-keystore.jks` |
 | `ANDROID_KEYSTORE_PASSWORD` | release-android | Bitwarden `Storyteller Android Signing` |

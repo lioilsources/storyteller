@@ -5,7 +5,7 @@
 // Usage:
 //
 //	go run ./internal/nimqueue/cmd/generate-smoke \
-//	  -url http://192.168.88.66:8091 \
+//	  -url http://$SPARK_HOST:8091 \
 //	  -prompt "a fox in a forest, soft watercolor illustration" -out /tmp/out.jpg
 package main
 
@@ -20,7 +20,7 @@ import (
 )
 
 func main() {
-	url := flag.String("url", "http://192.168.88.66:8091", "gen-queue base URL (LAN default, no auth needed)")
+	url := flag.String("url", nimqueue.DefaultURL(), "gen-queue base URL (LAN default, no auth needed); default from SPARK_HOST")
 	cfID := flag.String("cf-id", "", "CF-Access-Client-Id (only needed for the public llm.ol1n.com route)")
 	cfSecret := flag.String("cf-secret", "", "CF-Access-Client-Secret")
 	prompt := flag.String("prompt", "a fox in a forest, soft watercolor illustration", "")
